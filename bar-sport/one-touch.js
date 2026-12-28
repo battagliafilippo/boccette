@@ -174,7 +174,7 @@ window.installaOneTouch=function(canvas,game){
   document.addEventListener("visibilitychange",cancel);
   document.addEventListener("freeze",cancel);
   return {cancel,tick,get phase(){return g?.phase||"idle";},
-    draw(ctx){if(g?.phase==="aim"&&game.power)guide.draw(ctx,g.ball);},
+    draw(ctx){if(g?.phase==="aim")guide.draw(ctx,g.ball);},
     overlay(ctx){guide.overlay(ctx,g,feedback);},
     inspect(){
       const b=game.zone()?.ball;

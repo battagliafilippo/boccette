@@ -1,6 +1,6 @@
 // Coordinate del vetro sulla foto 940x1280. Una proiezione condivisa da tastiera,
 // testi, sfondo, bordi e aree sensibili. Nessuna correzione per singolo pulsante.
-const corners=[[165,409],[683,439],[687,817],[163,829]];
+const corners=[[164,419],[684,452],[687,816],[163,826]];
 const width=520,height=400;
 function projection([[x0,y0],[x1,y1],[x2,y2],[x3,y3]]){
   const u=x1-x2,v=x3-x2,s=y1-y2,t=y3-y2;
@@ -36,13 +36,31 @@ export async function accendi(azione,renderer){
     const w=box.clientWidth,h=box.clientHeight;
     if(!w||!h)return;
     annulla();
-    // In verticale si privilegia la zona utile fra insegna e buca in primo piano.
-    const sy=Math.max(.585,h/1280);
-    const sx=Math.min(sy,w/696);
-    const top=Math.max(h-1280*sy,Math.min(0,Math.max(h/2-620*sy,h>500?-64*sy:-Infinity)));
-    const left=w>=940*sx?(w-940*sx)/2:Math.max(w-940*sx,Math.min(0,w/2-414*sx));
+    const sx=Math.min(w/940,Math.max(h/1280,Math.min(.63,h/530)));
+    const sy=Math.max(.596,sx);
+    // Raccordi sopra e sotto il mobile. Conserva tutta la larghezza della foto.
+    const wall=Math.min(sx*1.14,Math.max(sx,(h-596*sy)/684));
+    const counter=Math.min(sx*1.46,Math.max(sx,(h-596*sy-326*wall)/358));
+    const room=326*wall+596*sy+358*counter;
+    const margin=Math.min(0,(h-room)/2);
+    const left=(w-940*sx)/2,top=margin+326*(wall-sy);
     scena.style.transform='translate('+left+'px,'+top+'px) scale('+sx+','+sy+')';
+    scena.style.setProperty('--wall',wall/sy);
+    scena.style.setProperty('--counter',counter/sy);
+    scena.style.setProperty('--cloth',Math.max(0,1+(h-room)/counter)+'px');
     vetro.style.rowGap=(9.8/sy)+'px';
+    // Mantiene il rapporto fra larghezza e altezza dei glifi del master.
+    const row=(height-3*9.8/sy)/4;
+    for(const button of tasti){
+      const ink=button.querySelector('svg').viewBox.baseVal;
+      const k=Math.min(row*.74/ink.height,width*.90/ink.width);
+      const actual=Math.min(row*.74*sy/ink.height,width*.90*sx/ink.width);
+      const svg=button.querySelector('svg');
+      // La proiezione porta il centro ottico a destra, soprattutto sui testi brevi.
+      const ratio=ink.width*actual/(width*sx);
+      button.style.setProperty('--optical',vetro.dataset.affine?'0px':(-14*(1-ratio*ratio))+'px');
+      svg.style.transform='scale('+actual/(k*sx)+','+actual/(k*sy)+')';
+    }
   }
   // Il click di compatibilità può raggiungere la pagina appena comparsa sotto il dito.
   // Non filtrare il tocco successivo, neppure se avviene subito.
@@ -52,9 +70,40 @@ export async function accendi(azione,renderer){
     if(!consumaClick||e.detail===0)return;
     consumaClick=false;e.stopImmediatePropagation();e.preventDefault();
   },true);
-  const scegli=i=>{attivo=-1;illumina(-1);azione(i);};
+  let ingresso=null;
+  const scegli=i=>{
+    if(ingresso)return;
+    attivo=-1;
+    if(i===3||matchMedia('(prefers-reduced-motion: reduce)').matches||!box.animate){
+      illumina(-1);azione(i);return;
+    }
+    illumina(i);
+    const r=vetro.getBoundingClientRect(),w=box.clientWidth,h=box.clientHeight;
+    const x=w/2-r.left-r.width/2,y=h/2-r.top-r.height/2;
+    const zoom=Math.max(w/r.width,h/r.height)*1.12;
+    // La finestra successiva resta inattiva finché l'ingresso non è terminato.
+    const anim=box.animate([
+      {transform:'none',opacity:1},
+      {transform:'scale(1.13) translate('+x*.32+'px,'+y*.32+'px)',offset:.32,opacity:1},
+      {transform:'scale('+Math.min(zoom,1.9)+') translate('+x*.82+'px,'+y*.82+'px)',offset:.69,opacity:.84},
+      {transform:'scale('+zoom+') translate('+x+'px,'+y+'px)',opacity:0}
+    ],{duration:285,easing:'cubic-bezier(.36,.02,.22,1)',fill:'forwards'});
+    ingresso=anim;
+    anim.onfinish=()=>{
+      if(ingresso!==anim)return;
+      ingresso=null;anim.cancel();illumina(-1);azione(i);
+      document.querySelector('#pagina').animate([{opacity:0},{opacity:1}],{duration:115,easing:'ease-out'});
+    };
+  };
+  function interrompi(){
+    if(!ingresso)return;
+    ingresso.cancel();ingresso=null;illumina(-1);
+  }
+  window.addEventListener('pagehide',interrompi);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)interrompi();});
   const dentro=e=>document.elementFromPoint(e.clientX,e.clientY)===tasti[press?.i];
   vetro.addEventListener('pointerdown',e=>{
+    if(ingresso)return;
     if(press||!e.isPrimary||e.button!==0){annulla();return;}
     const i=tasti.indexOf(e.target);
     if(i<0)return;
@@ -84,12 +133,18 @@ export async function accendi(azione,renderer){
       e.preventDefault();tasti[(tasti.indexOf(e.target)+(e.key==='ArrowDown'?1:3))%4].focus();
     }
   });
-  adatta();new ResizeObserver(adatta).observe(box);vetro.hidden=false;
+  vetro.hidden=false;
+  for(const button of tasti){
+    const svg=button.querySelector('svg'),ink=svg.querySelector('path').getBBox();
+    if(ink.width)svg.setAttribute('viewBox',[ink.x,ink.y,ink.width,ink.height].join(' '));
+  }
+  adatta();new ResizeObserver(adatta).observe(box);
   // Alcuni renderer 2D di WebKit ignorano la divisione prospettica di matrix3d.
   // Verifica il risultato reale prima di usare la proiezione affine sul vetro.
   const scale=scena.getBoundingClientRect().width/940;
   if(scale>0 && vetro.getBoundingClientRect().width>530*scale){
-    vetro.style.transform='matrix(1,.018,0,.9675,165,427)';
+    vetro.style.transform='matrix(1,.022,0,.974,164,425)';
+    vetro.dataset.affine='1';adatta();
   }
   illumina(0);
 }

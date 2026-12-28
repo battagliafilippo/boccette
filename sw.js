@@ -1,6 +1,6 @@
 'use strict';
 // Versione e percorsi inseriti dal costruttore della distribuzione pubblica.
-const prefix='boccette-pages-',cacheName=prefix+'2e7753dba2e01f06';
+const prefix='boccette-pages-',cacheName=prefix+'6930fc8af73531ab';
 const files=[
   "app.webmanifest",
   "bar-sport/circolo.jpg",

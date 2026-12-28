@@ -3,8 +3,13 @@ window.mirinoBoccette=function(game,canvas){
   let worker,version=0,requested=-1,data=null,failed=false,font;
   const screen=p=>game.screen(p.x,p.y);
   import("./v03.mjs").then(m=>{font=m.disegno;window.boccetteNeedsPaint=true;});
-  function change(){version++;data=null;}
-  function clear(){change();worker?.postMessage({cancel:true});}
+  // La direzione dipende dal dito, gli urti e il punto di arresto solo dal motore.
+  let extent=0,changedAt=0,active=false;
+  function change(){
+    version++;data=null;changedAt=performance.now();
+    if(active){worker.postMessage({cancel:true});active=false;}
+  }
+  function clear(){change();extent=0;}
   function request(){
     if(failed||requested===version||!["easy","medium"].includes(game.level))return;
     if(!worker){
@@ -12,12 +17,15 @@ window.mirinoBoccette=function(game,canvas){
       catch{failed=true;window.boccetteNeedsPaint=true;return;}
       worker.onmessage=e=>{
         if(e.data.id!==version)return;
+        active=!!e.data.partial;
         data=e.data;window.boccetteNeedsPaint=true;
       };
       worker.onerror=()=>{failed=true;window.boccetteNeedsPaint=true;};
     }
+    // Accorpa i movimenti ravvicinati senza ritardare il disegno nel frame corrente.
+    if(performance.now()-changedAt<32)return;
     const job=game.preview(version);
-    if(job)worker.postMessage({...job,stream:true});
+    if(job){worker.postMessage({...job,stream:true});active=true;}
     requested=version;
   }
   function circle(ctx,p,r,fill=false){
@@ -27,12 +35,17 @@ window.mirinoBoccette=function(game,canvas){
   function draw(ctx,b){
     if(game.level==="champion")return;
     let path=data;
-    if(game.level==="hard"){
+    const short=game.level==="hard";
+    if(short||!path?.points.length||path.partial&&!path.impacts.length){
       const a=game.angle*Math.PI/180,x=Math.sin(a),y=Math.cos(a);
-      const d=Math.min(.20,y>0?(2.54-b.y)/y:Infinity,x>0?(1.27-b.x)/x:x<0?-b.x/x:Infinity);
+      // Solo direzione durante il calcolo, senza simulare rimbalzi o arresti.
+      const length=short ? .20 : Math.max(.20,extent||.55);
+      const d=Math.max(0,Math.min(length,y>0?(2.54-b.y-b.r)/y:Infinity,x>0?(1.27-b.x-b.r)/x:x<0?(b.r-b.x)/x:Infinity));
       path={points:[b,{x:b.x+x*d,y:b.y+y*d}],impacts:[]};
+    }else{
+      const end=path.impacts[0]||path.points.at(-1);
+      extent=Math.hypot(end.x-b.x,end.y-b.y);
     }
-    if(!path?.points.length)return;
     ctx.save();ctx.lineWidth=1.15;ctx.strokeStyle=ctx.fillStyle="#fff";ctx.setLineDash([]);
     ctx.beginPath();
     const pathClip=new Path2D();
