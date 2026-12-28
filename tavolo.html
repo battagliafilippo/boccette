@@ -453,6 +453,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-
 <script src="./pannello-assets/articoli.js" defer></script>
 <script src="./pannello-assets/leggi-regola.js?v=4" defer></script>
 <script src="./boccette-detached-physics.js?v=flight-rail-exit-20261215-6"></script>
+<script src="./bar-sport/puntamento.js"></script>
 <script src="./bar-sport/mirino.js"></script>
 <script src="./bar-sport/one-touch.js"></script>
 <script>
@@ -460,7 +461,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-
   "use strict";
   var pinPhysicsModule=window.BoccettePinPhysics;
   var canvas=document.getElementById("board");
-  var ctx=canvas.getContext("2d");
+  var ctx=canvas.getContext("2d",{alpha:false});
   var oneTouch;
   var precisePowerRange=document.getElementById("precisePowerRange");
   var precisePowerValue=document.getElementById("precisePowerValue");
@@ -1356,6 +1357,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-
   var lastMetricsUpdate=0,lastInterventionUpdate=0;
   function resize(){
     var rect=canvas.getBoundingClientRect();
+    // Non ridisegnare pavimento e illuminazione sotto i pixel opachi del tavolo.
+    const room=canvas.closest(".content");
+    if(room&&rect.width>30&&rect.height>30){
+      const box=room.getBoundingClientRect();
+      const x=rect.left-box.left+11,y=rect.top-box.top+11;
+      const right=rect.right-box.left-11,bottom=rect.bottom-box.top-11;
+      room.style.setProperty("--pavimento-visibile",
+        `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${x}px ${y}px,${right}px ${y}px,${right}px ${bottom}px,${x}px ${bottom}px,${x}px ${y}px)`);
+    }
     var dpr=Math.min(window.devicePixelRatio||1,2);
     var pixelW=Math.max(1,Math.round(rect.width*dpr)),pixelH=Math.max(1,Math.round(rect.height*dpr));
     if(canvas.width===pixelW&&canvas.height===pixelH&&scale>0)return;
@@ -1402,13 +1412,26 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-
     window.BoccetteBallRender?.contact(ctx,ball,p,r);
     ctx.restore();
   }
+  // Il fondale non cambia durante il gesto. Una copia alla risoluzione del
+  // canvas evita di ridimensionare la fotografia a ogni movimento del dito.
+  let baseMira;
   function render(){
     if(!canvas.width||!canvas.height||!(scale>0))return;
     var cssW=canvas.clientWidth, cssH=canvas.clientHeight;
-    ctx.clearRect(0,0,cssW,cssH);
+    const aiming=oneTouch?.phase==="aim"&&window.BoccetteTableView.ready&&!rolling;
+    if(!aiming)baseMira=null;
+    if(!window.BoccetteTableView.ready)ctx.clearRect(0,0,cssW,cssH);
     if(!window.BoccetteTableView.ready && document.getElementById("tableRegion")?.dataset.camera!=="alto"){ctx.fillStyle="#f4f6f3";ctx.fillRect(0,0,cssW,cssH);}
     if(window.BoccetteTableView.ready){
-      window.BoccetteTableView.draw(ctx);
+      if(aiming){
+        if(!baseMira||baseMira.width!==canvas.width||baseMira.height!==canvas.height){
+          baseMira=document.createElement("canvas");
+          baseMira.width=canvas.width;baseMira.height=canvas.height;
+          const base=baseMira.getContext("2d",{alpha:false});
+          base.setTransform(ctx.getTransform());window.BoccetteTableView.draw(base);
+        }
+        ctx.save();ctx.resetTransform();ctx.drawImage(baseMira,0,0);ctx.restore();
+      }else window.BoccetteTableView.draw(ctx);
     }else{
     var rail=8;
     ctx.fillStyle="#805c3d";ctx.fillRect(table.x-rail,table.y-rail,table.w+rail*2,table.h+rail*2);
@@ -1438,6 +1461,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-
     pins.forEach(drawPin);
     balls.forEach(drawBall);
     if(!rolling&&!cpu?.locked)oneTouch?.overlay(ctx);
+    if(window.BoccetteTableView.ready)return;
     ctx.fillStyle="rgba(255,255,255,.82)";
     ctx.font="11px "+getComputedStyle(document.body).fontFamily;
     ctx.textAlign="left";ctx.textBaseline="top";
@@ -3614,7 +3638,7 @@ advantagePanel.addEventListener("click",function(e){
       requestAnimationFrame(frame);
       return;
     }
-    if(now-lastInterventionUpdate>150){updateInterventionButton();lastInterventionUpdate=now;}
+    if(oneTouch?.phase!=="aim"&&now-lastInterventionUpdate>150){updateInterventionButton();lastInterventionUpdate=now;}
     if(serieAttiva&&matchFinished&&!setComunicata)segnalaFineSet();
     autoAdvanceHand(now);
     cpu?.tick();
@@ -4254,6 +4278,12 @@ advantagePanel.addEventListener("click",function(e){
     }
     oneTouch=window.installaOneTouch(canvas,{
       screen, zone:releaseZone,
+      contactScene(){
+        return {balls,advance:detachedPhysicsModel.advanceOnCloth,
+          table:{widthM:1.27,lengthM:2.54,pockets:pocketList()},
+          pins:pins.filter(p=>!p.offTable).map(p=>({id:p.id,r:pinCollisionRadius(p),height:p.standing?pinHeight:pinHeight/2,
+            from:{x:p.x,y:p.y},to:{x:p.x,y:p.y}}))};
+      },
       available:()=>gamePhysics&&!rolling&&!handComplete&&!matchFinished&&!cpu?.locked&&
         !pendingAdvantage&&!pendingResolutionError&&!pendingJawReview&&!pendingResidualReview&&
         !article8Suspended&&!document.hidden&&!document.querySelector("dialog[open]")&&!window.boccetteInPausa?.(),

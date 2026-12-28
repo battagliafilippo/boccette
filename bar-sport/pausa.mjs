@@ -154,7 +154,7 @@ export function installaPausa(w,{prova,esci,ricomincia,messaggio,scarta,avvisoSa
       nota('Tocca il panno per spostare la boccia. Trascinala dal centro verso il basso per caricare, poi lascia per tirare.');
       nota('Sposta il dito a sinistra per mirare a destra e viceversa. Sul bordo in basso la carica continua.');
       nota('Per annullare torna a zero o passa sopra la boccia. Per dare effetto tienila premuta da ferma, sposta il punto e lascia.');
-      nota('Principiante mostra tutto il percorso, Medio fino al primo urto, Esperto solo la direzione e Campione nessun aiuto.');
+      nota('Principiante mostra il percorso di boccia e pallino. Medio segue la boccia fino al primo urto e il pallino se colpito direttamente. Esperto mostra la direzione. Campione non dà aiuti.');
       torna();
     });
     if(!cerca('#launchElevationField').hidden){

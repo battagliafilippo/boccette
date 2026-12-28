@@ -3,27 +3,31 @@ window.mirinoBoccette=function(game,canvas){
   let worker,version=0,requested=-1,data=null,failed=false,font;
   const screen=p=>game.screen(p.x,p.y);
   import("./v03.mjs").then(m=>{font=m.disegno;window.boccetteNeedsPaint=true;});
-  // La direzione dipende dal dito, gli urti e il punto di arresto solo dal motore.
-  // data è sempre esatta per la versione corrente. La traccia a video resta
-  // intera fino allo scambio atomico con una simulazione completa.
-  let visible=null,active=null,changedAt=0;
-  function change(){
-    version++;data=null;changedAt=performance.now();
-    if(!game.power)reset();
-  }
-  function reset(){
+  // Solo il risultato per la revisione corrente è una previsione confermata.
+  // Il puntamento aggiorna invece il contatto a ogni frame, senza attendere il worker.
+  let active=null,visible=null,scene=null,live=null;
+  function change(){version++;data=null;live=null;}
+  function clear(){
+    change();
     if(active)worker.postMessage({cancel:true});
-    active=null;visible=null;
+    active=visible=scene=null;
   }
-  function clear(){version++;data=null;reset();}
+  function frame(b){
+    if(live)return live;
+    const job=game.preview(version);
+    if(!job)return null;
+    scene??=game.contactScene();
+    return live={job,contact:window.puntamentoBoccette(scene,b,job)};
+  }
   function request(){
     if(failed||requested===version||!["easy","medium"].includes(game.level))return;
-    // Un calcolo in volo e solo l'ultimo input in attesa. Se il dito si è
-    // fermato, un vecchio tiro molto costoso non deve ritardare quello finale.
-    if(active){
-      const now=performance.now();
-      if(now-changedAt<40||now-active.start<120)return;
-    }
+    const b=game.zone()?.ball;
+    if(!b)return;
+    const current=frame(b);
+    if(!current)return;
+    // Un solo calcolo pendente. Se il dito cambia bersaglio interrompi il
+    // lavoro superato senza accumulare una coda di simulazioni.
+    if(active&&performance.now()-active.start<(active.key===current.contact.key?110:32))return;
     if(!worker){
       try{worker=new Worker("./bar-sport/previsione.js");}
       catch{failed=true;window.boccetteNeedsPaint=true;return;}
@@ -31,45 +35,70 @@ window.mirinoBoccette=function(game,canvas){
         if(result.id!==active?.id||result.partial)return;
         const job=active;active=null;
         if(result.id===version)data=result;
-        if(!result.error&&result.points.length&&job.level===game.level){
-          visible={path:result,angle:job.angle,level:job.level};
+        // Mai scambiare sullo schermo risultati in ritardo di un altro tiro.
+        const exact=result.id===version;
+        const close=live&&job.key===live.contact.key&&Math.abs(job.angle-game.angle)<.35&&
+          Math.abs(job.power-game.power)<.012&&!visible;
+        if((exact||close)&&!result.error&&result.points.length&&job.level===game.level){
+          visible={path:result,...job};
         }
+        if(exact&&result.error)visible=null;
         window.boccetteNeedsPaint=true;
       };
       worker.onerror=()=>{failed=true;window.boccetteNeedsPaint=true;};
     }
-    const job=game.preview(version);
-    if(job){
-      active={id:version,angle:job.angle,level:job.level,start:performance.now()};
-      worker.postMessage(job);
-    }
-    requested=version;
+    const {job,contact}=current;
+    active={id:version,angle:job.angle,power:job.power,level:job.level,
+      key:contact.key,start:performance.now(),blue:contact.blue};
+    worker.postMessage(job);requested=version;
   }
-  function distanza(b,x,y){
-    return Math.max(0,Math.min(y>0?(2.54-b.y-b.r)/y:Infinity,
-      x>0?(1.27-b.x-b.r)/x:x<0?(b.r-b.x)/x:Infinity));
-  }
-  // Solo compensazione grafica fra due risposte. Ruota la prima tratta
-  // intorno alla boccia, raccorda la coda e conserva i vincoli sulle sponde.
-  // Non inventa nuovi urti e non modifica i dati del motore.
-  function raccorda(b,trace){
-    const {path,angle}=trace;
-    if(angle===game.angle)return path;
-    const end=path.impacts[0]||path.points.at(-1),dx=end.x-b.x,dy=end.y-b.y;
-    const len=Math.hypot(dx,dy);
-    if(len<1e-7)return path;
-    const a=(game.angle-angle)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
-    const x=(dx*c+dy*s)/len,y=(dy*c-dx*s)/len;
-    const limit=distanza(b,x,y);
-    const rail=path.impacts.length&&Math.abs(len-distanza(b,dx/len,dy/len))<1e-5;
-    const d=rail?limit:Math.min(len,limit);
-    const tx=x*d-dx,ty=y*d-dy;
-    const fit=(v,max)=>Math.min(max-b.r,Math.max(b.r,v));
-    function move(p){
-      const t=Math.max(0,Math.min(1,((p.x-b.x)*dx+(p.y-b.y)*dy)/(len*len)));
-      return {x:fit(p.x+t*tx,1.27),y:fit(p.y+t*ty,2.54)};
-    }
+  const bound=(v,r,m)=>Math.max(r,Math.min(m-r,v));
+  const inside=(x,y,r)=>({x:bound(x,r,1.27),y:bound(y,r,2.54)});
+  // Raccordo esclusivamente visivo con l'ultima coda compatibile. Le
+  // coordinate originali del worker e le decisioni di tiro restano intatte.
+  function coda(path,b,end){
+    const first=path.impacts[0];
+    if(!first)return null;
+    const dx=first.x-b.x,dy=first.y-b.y,l2=dx*dx+dy*dy;
+    if(l2<1e-12)return null;
+    const tx=end.x-first.x,ty=end.y-first.y;
+    const move=p=>{
+      const t=Math.max(0,Math.min(1,((p.x-b.x)*dx+(p.y-b.y)*dy)/l2));
+      return inside(p.x+t*tx,p.y+t*ty,b.r);
+    };
     return {points:path.points.map(move),impacts:path.impacts.map(move),stop:path.stop&&move(path.stop)};
+  }
+  function uscita(blue,trace){
+    const path=trace?.path.pallino,prev=trace?.blue;
+    if(path&&prev){
+      const c=prev.ux*blue.ux+prev.uy*blue.uy,s=prev.ux*blue.uy-prev.uy*blue.ux;
+      const move=p=>{
+        const x=p.x-blue.x,y=p.y-blue.y;
+        return inside(blue.x+c*x-s*y,blue.y+s*x+c*y,blue.r);
+      };
+      return {points:path.points.map(move),impacts:path.impacts.map(move),stop:path.stop&&move(path.stop),r:blue.r};
+    }
+    // Direzione del pallino in attesa del calcolo completo.
+    const limit=(v,u,max)=>u>0?(max-blue.r-v)/u:u<0?(blue.r-v)/u:Infinity;
+    const d=Math.min(.25,limit(blue.x,blue.ux,1.27),limit(blue.y,blue.uy,2.54));
+    const tip={x:blue.x+blue.ux*d,y:blue.y+blue.uy*d};
+    return {points:[blue,tip],impacts:[],r:blue.r};
+  }
+  function percorso(b){
+    if(game.level==="hard"){
+      const a=game.angle*Math.PI/180;
+      return {points:[b,inside(b.x+.20*Math.sin(a),b.y+.20*Math.cos(a),b.r)],impacts:[]};
+    }
+    if(data&&!data.error)return data;
+    const current=frame(b);
+    if(!current)return null;
+    const {end,key,hit,blue}=current.contact;
+    const trace=visible?.key===key&&visible.level===game.level?visible:null;
+    const path=(trace&&hit&&coda(trace.path,b,end))||{points:[b,end],impacts:hit?[end]:[]};
+    if(key==='stop')path.stop=end;
+    if(blue)path.pallino=uscita(blue,trace);
+    else if(trace?.path.pallino&&!trace.blue)path.pallino=trace.path.pallino;
+    return path;
   }
   function circle(ctx,p,r,fill=false){
     ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);
@@ -77,33 +106,36 @@ window.mirinoBoccette=function(game,canvas){
   }
   function draw(ctx,b){
     if(game.level==="champion")return;
-    let path;
-    const short=game.level==="hard";
-    if(short||visible?.level!==game.level){
-      const a=game.angle*Math.PI/180,x=Math.sin(a),y=Math.cos(a);
-      // Solo direzione durante il calcolo, senza simulare rimbalzi o arresti.
-      const d=Math.min(short ? .20 : .55,distanza(b,x,y));
-      path={points:[b,{x:b.x+x*d,y:b.y+y*d}],impacts:[]};
-    }else{
-      path=raccorda(b,visible);
-    }
-    ctx.save();ctx.lineWidth=1.15;ctx.strokeStyle=ctx.fillStyle="#fff";ctx.setLineDash([]);
+    const path=percorso(b);
+    if(!path)return;
+    ctx.save();ctx.lineWidth=1.25;ctx.strokeStyle=ctx.fillStyle="#fff";ctx.setLineDash([]);
+    ctx.lineJoin="round";ctx.lineCap="round";
+    const markers=[],clip=new Path2D();
+    clip.rect(0,0,canvas.clientWidth,canvas.clientHeight);
     ctx.beginPath();
-    const pathClip=new Path2D();
-    pathClip.rect(0,0,canvas.clientWidth,canvas.clientHeight);
-    for(const pt of [...path.impacts,...(path.stop?[path.stop]:[])]){
-      const p=screen(pt),r=b.r*window.BoccetteTableView.sizeAt(pt.x,pt.y);
-      pathClip.moveTo(p.x+r,p.y);pathClip.arc(p.x,p.y,r,0,Math.PI*2,true);
+    function line(track,r){
+      if(!track?.points.length)return;
+      const start=screen(track.points[0]);ctx.moveTo(start.x,start.y);
+      for(let i=1;i<track.points.length;i++){
+        const p=screen(track.points[i]);ctx.lineTo(p.x,p.y);
+      }
+      function marker(pt,stop){
+        const p=screen(pt),radius=r*window.BoccetteTableView.sizeAt(pt.x,pt.y);
+        const same=markers.find(m=>Math.hypot(m.p.x-p.x,m.p.y-p.y)<1);
+        if(same){if(stop)same.stop=true;return;}
+        clip.moveTo(p.x+radius,p.y);clip.arc(p.x,p.y,radius,0,Math.PI*2,true);
+        markers.push({p,radius,stop});
+      }
+      for(const pt of track.impacts)marker(pt,false);
+      if(track.stop)marker(track.stop,true);
     }
-    ctx.save();ctx.clip(pathClip);
-    for(const pt of path.points){const p=screen(pt);ctx.lineTo(p.x,p.y);}
-    ctx.stroke();ctx.restore();
-    function marker(pt){
-      const p=screen(pt),r=b.r*window.BoccetteTableView.sizeAt(pt.x,pt.y);
-      circle(ctx,p,r);
-      if(pt===path.stop)circle(ctx,p,Math.max(1.35,r*.18),true);
+    line(path,b.r);
+    if(path.pallino)line(path.pallino,path.pallino.r);
+    ctx.save();ctx.clip(clip);ctx.stroke();ctx.restore();
+    for(const {p,radius,stop} of markers){
+      circle(ctx,p,radius);
+      if(stop)circle(ctx,p,Math.max(1.35,radius*.18),true);
     }
-    path.impacts.forEach(marker);if(path.stop)marker(path.stop);
     ctx.restore();
   }
   const glyphs=new Map();

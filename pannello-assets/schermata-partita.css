@@ -226,13 +226,12 @@ html:has(body.matchScreen),body.matchScreen{margin:0;width:100%;height:100%;over
 }
 .matchScreen .matchTopDock .hudMenu::before{content:none}
 .matchScreen .matchTopDock .hudMenu:focus-visible{outline:2px solid #e2c58a;outline-offset:-5px}
-.matchScreen .content{
-  background-image:url('./pavimento-pietra-v1.png');
-  background-size:calc(var(--table-width,350px) * 1.15) auto;
-}
 .sceneChair{filter:drop-shadow(3px 6px 5px #160e08a6);opacity:1}
 /* Circolo classico italiano, senza arredi nella visuale dall'alto. */
-.matchScreen .content{
+.matchScreen .content{background:#39291c;isolation:isolate}
+.matchScreen .content::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  clip-path:var(--pavimento-visibile,none);
   background-color:#39291c;
   background-image:radial-gradient(ellipse at 18% 15%,#f9c57930 0%,transparent 55%),
     radial-gradient(ellipse at 85% 70%,#1a100d45 0%,transparent 65%),

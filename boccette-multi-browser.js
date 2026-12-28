@@ -5,4 +5,9 @@ if(cache[name])return cache[name].exports;
 if(!sources[name])throw Error("Modulo mancante "+name);
 const m={exports:{}};cache[name]=m;new Function("require","module","exports",sources[name])(require,m,m.exports);return m.exports;}
 global.BoccetteMultiModule=require("ciclo-multi-tavolo-3d");
+// Il puntatore sul panno usa le stesse geometrie e lo stesso risolutore del tiro.
+global.BoccetteAimContacts={
+  firstTableEvent:require("geometria-tavolo-3d").firstTableEvent,
+  resolveGroup:require("risoluzione-gruppo-tavolo").resolveGroup
+};
 })(window);

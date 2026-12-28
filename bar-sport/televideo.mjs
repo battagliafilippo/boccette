@@ -119,6 +119,7 @@ export function avviaMenu(pagina,scena,render){
     for(const [id,nome] of [['showPreviousPower','MEMORIA POTENZA']])
       body.append(ciclo(nome,['NO','SÌ'],Number(preferenze[id]),i=>preferenze[id]=Boolean(i)));
     body.append(scritta('L’aiuto alla mira è indipendente dalla CPU. Trascina la boccia verso il basso per tirare. Tieni premuto per l’effetto.'));
+    body.append(scritta('Principiante segue anche il pallino dopo le sponde. Medio lo segue se lo colpisci al primo urto. Il cerchio con il punto indica dove si ferma.'));
   }
   function gioca(){
     const body=schermata('GIOCA');
