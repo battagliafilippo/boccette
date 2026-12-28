@@ -9,7 +9,8 @@ export function compatibile(s,stile='regular'){
   const g=tabella(stile);
   return [...normalizza(s)].every(c=>c===' '||Object.hasOwn(g,c));
 }
-export function disegno(s,stile){
+const rettangolo=(x,y,w,h)=>'M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z';
+export function disegno(s,stile,forma=rettangolo){
   const g=tabella(stile),h=stile==='double'?2:1;
   let x=0,gap=0,alto=stile==='mosaic'?-7:-9,basso=0,d='';
   for(const c of normalizza(s)){
@@ -19,7 +20,7 @@ export function disegno(s,stile){
     if(!lettera)throw new RangeError('Carattere V03 assente');
     for(const [a,b,w,v] of lettera.r){
       alto=Math.min(alto,b);basso=Math.max(basso,b+v);
-      d+='M'+(x+a)+' '+(b*h)+'h'+w+'v'+(v*h)+'h-'+w+'Z';
+      d+=forma(x+a,b*h,w,v*h);
     }
     x+=lettera.w+gap;
   }

@@ -1,14 +1,30 @@
-// Coordinate del vetro sulla foto 940x1280. Una proiezione condivisa da tastiera,
-// testi, sfondo, bordi e aree sensibili. Nessuna correzione per singolo pulsante.
-const corners=[[164,419],[684,452],[687,816],[163,826]];
-const width=520,height=400;
-function projection([[x0,y0],[x1,y1],[x2,y2],[x3,y3]]){
-  const u=x1-x2,v=x3-x2,s=y1-y2,t=y3-y2;
-  const dx=x0-x1+x2-x3,dy=y0-y1+y2-y3;
-  const g=(dx*t-v*dy)/(u*t-v*s),h=(u*dy-dx*s)/(u*t-v*s);
-  const a=(x1-x0+g*x1)/width,b=(y1-y0+g*y1)/width;
-  const c=(x3-x0+h*x3)/height,d=(y3-y0+h*y3)/height;
-  return 'matrix3d('+[a,b,0,g/width,c,d,0,h/height,0,0,1,0,x0,y0,0,1].join(',')+')';
+import {disegno} from './v03.mjs';
+
+// Vetro in coordinate della foto. La stessa proiezione bilineare si applica
+// ai quattro bordi di ogni fascia e a tutti i tratti del master Teletext.
+// Le coordinate restano nel piano 2D anche nei renderer WebKit senza 3D.
+const width=520;
+function proietta(button,nome,i){
+  const gap=15,alto=432,basso=820,altoDx=462,bassoDx=809;
+  const h=(basso-alto-3*gap)/4,hDx=(bassoDx-altoDx-3*gap)/4;
+  const l=alto+i*(h+gap),r=altoDx+i*(hDx+gap);
+  const top=Math.min(l,r),height=Math.max(l+h,r+hDx)-top;
+  const y=(x,v)=>(1-x/width)*(l+h*v)+x/width*(r+hDx*v)-top;
+  const bordo=(x,v)=>x+'px '+y(x,v)+'px';
+  Object.assign(button.style,{top:(top-420)+'px',height:height+'px',
+    clipPath:'polygon('+[bordo(0,0),bordo(width,0),bordo(width,1),bordo(0,1)].join(',')+')'});
+  const svg=button.querySelector('svg'),path=svg.querySelector('path');
+  const ink=path.getBBox();
+  const k=Math.min(.76*(h+hDx)/2/ink.height,width*.90/ink.width);
+  function punto(a,b){
+    const x=width/2+(a-ink.x-ink.width/2)*k;
+    const v=.5+(b-ink.y-ink.height/2)*k*2/(h+hDx);
+    return x.toFixed(3)+' '+y(x,v).toFixed(3);
+  }
+  const forma=(a,b,w,v)=>'M'+punto(a,b)+'L'+punto(a+w,b)+'L'+punto(a+w,b+v)+'L'+punto(a,b+v)+'Z';
+  path.setAttribute('d',disegno(nome,'double',forma).d);
+  svg.setAttribute('viewBox','0 0 '+width+' '+height);
+  svg.setAttribute('preserveAspectRatio','none');
 }
 
 export async function accendi(azione,renderer){
@@ -16,7 +32,6 @@ export async function accendi(azione,renderer){
   const vetro=document.querySelector('#vetro'), box=document.querySelector('#circolo');
   await foto.decode();
   if(foto.naturalWidth!==940||foto.naturalHeight!==1280)throw Error('Riferimento CRT non valido');
-  Object.assign(vetro.style,{width:width+'px',height:height+'px',transform:projection(corners)});
   vetro.dataset.source='V03';
   const tasti=['GIOCA','IMPOSTAZIONI','REGOLAMENTO','ESCI'].map((nome,i)=>{
     const b=document.createElement('button');
@@ -36,31 +51,11 @@ export async function accendi(azione,renderer){
     const w=box.clientWidth,h=box.clientHeight;
     if(!w||!h)return;
     annulla();
-    const sx=Math.min(w/940,Math.max(h/1280,Math.min(.63,h/530)));
-    const sy=Math.max(.596,sx);
-    // Raccordi sopra e sotto il mobile. Conserva tutta la larghezza della foto.
-    const wall=Math.min(sx*1.14,Math.max(sx,(h-596*sy)/684));
-    const counter=Math.min(sx*1.46,Math.max(sx,(h-596*sy-326*wall)/358));
-    const room=326*wall+596*sy+358*counter;
-    const margin=Math.min(0,(h-room)/2);
-    const left=(w-940*sx)/2,top=margin+326*(wall-sy);
-    scena.style.transform='translate('+left+'px,'+top+'px) scale('+sx+','+sy+')';
-    scena.style.setProperty('--wall',wall/sy);
-    scena.style.setProperty('--counter',counter/sy);
-    scena.style.setProperty('--cloth',Math.max(0,1+(h-room)/counter)+'px');
-    vetro.style.rowGap=(9.8/sy)+'px';
-    // Mantiene il rapporto fra larghezza e altezza dei glifi del master.
-    const row=(height-3*9.8/sy)/4;
-    for(const button of tasti){
-      const ink=button.querySelector('svg').viewBox.baseVal;
-      const k=Math.min(row*.74/ink.height,width*.90/ink.width);
-      const actual=Math.min(row*.74*sy/ink.height,width*.90*sx/ink.width);
-      const svg=button.querySelector('svg');
-      // La proiezione porta il centro ottico a destra, soprattutto sui testi brevi.
-      const ratio=ink.width*actual/(width*sx);
-      button.style.setProperty('--optical',vetro.dataset.affine?'0px':(-14*(1-ratio*ratio))+'px');
-      svg.style.transform='scale('+actual/(k*sx)+','+actual/(k*sy)+')';
-    }
+    // La fotografia non viene né tagliata né stirata per riempire il display.
+    const scale=Math.min(w/940,h/1280);
+    const left=(w-940*scale)/2,top=(h-1280*scale)/2;
+    scena.style.transform='translate('+left+'px,'+top+'px) scale('+scale+')';
+    scena.style.setProperty('--extra',top/scale+'px');
   }
   // Il click di compatibilità può raggiungere la pagina appena comparsa sotto il dito.
   // Non filtrare il tocco successivo, neppure se avviene subito.
@@ -134,17 +129,7 @@ export async function accendi(azione,renderer){
     }
   });
   vetro.hidden=false;
-  for(const button of tasti){
-    const svg=button.querySelector('svg'),ink=svg.querySelector('path').getBBox();
-    if(ink.width)svg.setAttribute('viewBox',[ink.x,ink.y,ink.width,ink.height].join(' '));
-  }
+  tasti.forEach((b,i)=>proietta(b,b.getAttribute('aria-label'),i));
   adatta();new ResizeObserver(adatta).observe(box);
-  // Alcuni renderer 2D di WebKit ignorano la divisione prospettica di matrix3d.
-  // Verifica il risultato reale prima di usare la proiezione affine sul vetro.
-  const scale=scena.getBoundingClientRect().width/940;
-  if(scale>0 && vetro.getBoundingClientRect().width>530*scale){
-    vetro.style.transform='matrix(1,.022,0,.974,164,425)';
-    vetro.dataset.affine='1';adatta();
-  }
   illumina(0);
 }

@@ -5,8 +5,7 @@ html,body {height:100%;margin:0;background:#090604;color:white;overflow:hidden;o
 #circolo {position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#090604}
 #scena,#insegna,#foto,#vetro {position:absolute;left:0;top:0;transform-origin:0 0}
 #scena,#insegna {width:940px;height:1280px}
-#insegna {background:url(circolo.jpg);clip-path:polygon(110px 119px,641px 186px,641px 289px,110px 247px);
-  transform:matrix(.988,.012,0,1,1,0)}
+#insegna {clip-path:polygon(110px 119px,641px 186px,641px 289px,110px 247px)}
 #insegna::after {content:"";position:absolute;left:106px;top:118px;width:545px;height:176px;background:url(circolo.jpg) -106px -118px;mix-blend-mode:screen;
   animation:lampada 6.7s ease-in-out infinite;opacity:.29}
 #luce {position:absolute;left:92px;top:104px;width:565px;height:147px;transform-origin:0 0;
@@ -15,27 +14,25 @@ html,body {height:100%;margin:0;background:#090604;color:white;overflow:hidden;o
 @keyframes lampada {0%,100%{opacity:.24}38%{opacity:.48}57%{opacity:.33}73%{opacity:.41}}
 @keyframes riverbero {0%,100%{opacity:.07}38%{opacity:.14}57%{opacity:.085}73%{opacity:.115}}
 @media(prefers-reduced-motion:reduce){#luce,#insegna::after{animation:none}}
-#scena {--joint:326px;--rail:922px}
-#parete,.sfondo {position:absolute;inset:0;pointer-events:none}
-.sfondo {background:url(circolo.jpg) center/100% 100%}
-#parete {transform-origin:0 var(--joint);transform:scaleY(var(--wall));clip-path:inset(0 0 calc(100% - var(--joint)) 0)}
-#foto {clip-path:inset(calc(var(--joint) - 1px) 0 calc(100% - var(--rail) - 1px) 0)}
-#bancone {position:absolute;inset:0;transform-origin:0 var(--rail);transform:scaleY(var(--counter));pointer-events:none}
-#bancone .sfondo {clip-path:inset(var(--rail) 0 0 0)}
-#feltro {position:absolute;width:940px;top:1278px;height:var(--cloth);left:0;pointer-events:none;
-  background:linear-gradient(to top,transparent,#003424c9),url(circolo.jpg) bottom/940px 9000% no-repeat;
-  transform:scaleY(-1);transform-origin:center}
-#vetro button .tt {left:var(--optical,0px)}
-#vetro {display:grid;grid-template-rows:repeat(4,1fr);background:black;overflow:hidden;
-  border-radius:6% 8% 5% 5% / 10% 12% 8% 7%;touch-action:none;isolation:isolate}
-#vetro button {border:0;appearance:none;margin:0;padding:0;display:grid;place-items:center;
-  min-height:0;min-width:0;background:#0000ed;color:white;cursor:pointer;touch-action:none;
+#parete {position:absolute;inset:0;pointer-events:none}
+/* Prolungamento dei soli colori del bordo verso il fondo scuro del Bar. */
+#scena::before,#scena::after {content:"";position:absolute;left:0;right:0;height:calc(var(--extra) + 90px);pointer-events:none;z-index:-1}
+#scena::before {bottom:calc(100% - 90px);background:linear-gradient(#090604,#3a2115)}
+#scena::after {top:calc(100% - 90px);background:linear-gradient(#07513c,#021610 70%,#090604)}
+#scena {isolation:isolate}
+#foto {mask-image:linear-gradient(to bottom,transparent,#000 min(90px,var(--extra)),#000 calc(100% - min(90px,var(--extra))),transparent)}
+#vetro {border-radius:5% 6% 5% 5% / 10% 18% 9% 9%;left:164px;top:420px;width:520px;height:406px;overflow:hidden;background:black;
+  clip-path:polygon(0 0,100% 7.5%,100% 97%,0 100%);touch-action:none;isolation:isolate}
+#vetro button {position:absolute;left:0;width:100%;border:0;appearance:none;margin:0;padding:0;
+  background:#0000ed;color:white;cursor:pointer;touch-action:none;
   -webkit-tap-highlight-color:transparent;outline:0}
 #vetro button[data-lit] {background:#fff000;color:black}
+#vetro button:first-child {border-radius:24px 36px 0 0 / 75px 100px 0 0}
+#vetro button:last-child {border-radius:0 0 24px 24px / 0 0 55px 45px}
 #vetro button:focus-visible {outline:3px solid currentColor;outline-offset:-5px}
 #vetro button>* {pointer-events:none}
 #vetro:after {content:"";position:absolute;inset:0;pointer-events:none;
-  box-shadow:inset 0 0 17px 3px #0005,inset 0 0 3px 1px #000b;border-radius:inherit}
+  box-shadow:inset 0 0 12px 3px #0007}
 #pagina {position:fixed;inset:0;background:#000;color:white;overflow:auto;overscroll-behavior:contain;
   padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom))}
 #pagina>*:not(iframe){width:100%;max-width:620px;margin-inline:auto}
@@ -55,10 +52,8 @@ html,body {height:100%;margin:0;background:#090604;color:white;overflow:hidden;o
 #pagina iframe {position:fixed;inset:0;border:0;width:100%;height:100%;background:#000}
 /* Il menu scorre autonomamente. Durante la partita è il tavolo a gestire il gesto. */
 #pagina:has(iframe.partita) {overflow:hidden;overscroll-behavior:none}
-#vetro {grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,minmax(0,1fr))}
-#vetro button {position:relative;grid-template:minmax(0,1fr)/minmax(0,1fr)}
 #vetro .tt {width:100%;height:100%;min-height:0;min-width:0;position:absolute;inset:0}
-#vetro .tt svg {width:90%;height:74%;max-width:none;shape-rendering:geometricPrecision}
+#vetro .tt svg {width:100%;height:100%;max-width:none;shape-rendering:geometricPrecision}
 #pagina {background:#000;scrollbar-width:thin}
 #pagina .titolo {padding-block:8px;grid-template-columns:minmax(0,1fr)}
 #pagina .comando,#pagina .nome {padding-inline:10px;grid-template-columns:minmax(0,1fr);min-width:0}

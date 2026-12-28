@@ -4,29 +4,72 @@ window.mirinoBoccette=function(game,canvas){
   const screen=p=>game.screen(p.x,p.y);
   import("./v03.mjs").then(m=>{font=m.disegno;window.boccetteNeedsPaint=true;});
   // La direzione dipende dal dito, gli urti e il punto di arresto solo dal motore.
-  let extent=0,changedAt=0,active=false;
+  // data è sempre esatta per la versione corrente. La traccia a video resta
+  // intera fino allo scambio atomico con una simulazione completa.
+  let visible=null,active=null,changedAt=0;
   function change(){
     version++;data=null;changedAt=performance.now();
-    if(active){worker.postMessage({cancel:true});active=false;}
+    if(!game.power)reset();
   }
-  function clear(){change();extent=0;}
+  function reset(){
+    if(active)worker.postMessage({cancel:true});
+    active=null;visible=null;
+  }
+  function clear(){version++;data=null;reset();}
   function request(){
     if(failed||requested===version||!["easy","medium"].includes(game.level))return;
+    // Un calcolo in volo e solo l'ultimo input in attesa. Se il dito si è
+    // fermato, un vecchio tiro molto costoso non deve ritardare quello finale.
+    if(active){
+      const now=performance.now();
+      if(now-changedAt<40||now-active.start<120)return;
+    }
     if(!worker){
       try{worker=new Worker("./bar-sport/previsione.js");}
       catch{failed=true;window.boccetteNeedsPaint=true;return;}
-      worker.onmessage=e=>{
-        if(e.data.id!==version)return;
-        active=!!e.data.partial;
-        data=e.data;window.boccetteNeedsPaint=true;
+      worker.onmessage=({data:result})=>{
+        if(result.id!==active?.id||result.partial)return;
+        const job=active;active=null;
+        if(result.id===version)data=result;
+        if(!result.error&&result.points.length&&job.level===game.level){
+          visible={path:result,angle:job.angle,level:job.level};
+        }
+        window.boccetteNeedsPaint=true;
       };
       worker.onerror=()=>{failed=true;window.boccetteNeedsPaint=true;};
     }
-    // Accorpa i movimenti ravvicinati senza ritardare il disegno nel frame corrente.
-    if(performance.now()-changedAt<32)return;
     const job=game.preview(version);
-    if(job){worker.postMessage({...job,stream:true});active=true;}
+    if(job){
+      active={id:version,angle:job.angle,level:job.level,start:performance.now()};
+      worker.postMessage(job);
+    }
     requested=version;
+  }
+  function distanza(b,x,y){
+    return Math.max(0,Math.min(y>0?(2.54-b.y-b.r)/y:Infinity,
+      x>0?(1.27-b.x-b.r)/x:x<0?(b.r-b.x)/x:Infinity));
+  }
+  // Solo compensazione grafica fra due risposte. Ruota la prima tratta
+  // intorno alla boccia, raccorda la coda e conserva i vincoli sulle sponde.
+  // Non inventa nuovi urti e non modifica i dati del motore.
+  function raccorda(b,trace){
+    const {path,angle}=trace;
+    if(angle===game.angle)return path;
+    const end=path.impacts[0]||path.points.at(-1),dx=end.x-b.x,dy=end.y-b.y;
+    const len=Math.hypot(dx,dy);
+    if(len<1e-7)return path;
+    const a=(game.angle-angle)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+    const x=(dx*c+dy*s)/len,y=(dy*c-dx*s)/len;
+    const limit=distanza(b,x,y);
+    const rail=path.impacts.length&&Math.abs(len-distanza(b,dx/len,dy/len))<1e-5;
+    const d=rail?limit:Math.min(len,limit);
+    const tx=x*d-dx,ty=y*d-dy;
+    const fit=(v,max)=>Math.min(max-b.r,Math.max(b.r,v));
+    function move(p){
+      const t=Math.max(0,Math.min(1,((p.x-b.x)*dx+(p.y-b.y)*dy)/(len*len)));
+      return {x:fit(p.x+t*tx,1.27),y:fit(p.y+t*ty,2.54)};
+    }
+    return {points:path.points.map(move),impacts:path.impacts.map(move),stop:path.stop&&move(path.stop)};
   }
   function circle(ctx,p,r,fill=false){
     ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);
@@ -34,17 +77,15 @@ window.mirinoBoccette=function(game,canvas){
   }
   function draw(ctx,b){
     if(game.level==="champion")return;
-    let path=data;
+    let path;
     const short=game.level==="hard";
-    if(short||!path?.points.length||path.partial&&!path.impacts.length){
+    if(short||visible?.level!==game.level){
       const a=game.angle*Math.PI/180,x=Math.sin(a),y=Math.cos(a);
       // Solo direzione durante il calcolo, senza simulare rimbalzi o arresti.
-      const length=short ? .20 : Math.max(.20,extent||.55);
-      const d=Math.max(0,Math.min(length,y>0?(2.54-b.y-b.r)/y:Infinity,x>0?(1.27-b.x-b.r)/x:x<0?(b.r-b.x)/x:Infinity));
+      const d=Math.min(short ? .20 : .55,distanza(b,x,y));
       path={points:[b,{x:b.x+x*d,y:b.y+y*d}],impacts:[]};
     }else{
-      const end=path.impacts[0]||path.points.at(-1);
-      extent=Math.hypot(end.x-b.x,end.y-b.y);
+      path=raccorda(b,visible);
     }
     ctx.save();ctx.lineWidth=1.15;ctx.strokeStyle=ctx.fillStyle="#fff";ctx.setLineDash([]);
     ctx.beginPath();
