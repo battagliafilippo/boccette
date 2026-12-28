@@ -120,7 +120,14 @@ window.installaOneTouch=function(canvas,game){
     if(g.phase==="aim"){
       const dt=clamp(now-g.prev,0,40);
       if(g.side&&now>g.sideAt)adjust(game.angle+g.side*dt*.066,g.raw);
-      if(g.edge&&now>g.edge){g.auto=true;adjust(game.angle,g.raw+dt*.00048);}
+      if(g.edge&&now>g.edge){
+        // Il limite di 40 ms della mira rallentava la carica sui browser con pochi frame.
+        // Conta solo il tempo trascorso nella zona attiva, mai quello di una sospensione.
+        const elapsed=now-Math.max(g.prev,g.edge);
+        if(elapsed>0&&!document.hidden){
+          g.auto=true;adjust(game.angle,g.raw+Math.min(elapsed,500)*.00048);
+        }
+      }
       if(game.power>0)guide.request();
     }
     g.prev=now;

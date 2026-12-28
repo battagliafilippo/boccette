@@ -84,5 +84,12 @@ export async function accendi(azione,renderer){
       e.preventDefault();tasti[(tasti.indexOf(e.target)+(e.key==='ArrowDown'?1:3))%4].focus();
     }
   });
-  adatta();new ResizeObserver(adatta).observe(box);vetro.hidden=false;illumina(0);
+  adatta();new ResizeObserver(adatta).observe(box);vetro.hidden=false;
+  // Alcuni renderer 2D di WebKit ignorano la divisione prospettica di matrix3d.
+  // Verifica il risultato reale prima di usare la proiezione affine sul vetro.
+  const scale=scena.getBoundingClientRect().width/940;
+  if(scale>0 && vetro.getBoundingClientRect().width>530*scale){
+    vetro.style.transform='matrix(1,.018,0,.9675,165,427)';
+  }
+  illumina(0);
 }
