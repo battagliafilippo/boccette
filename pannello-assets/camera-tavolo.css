@@ -1,0 +1,37 @@
+/* Le due viste condividono coordinate, comandi e simulazione. */
+.gameOnly .content:has(#tableRegion){gap:0}
+.gameOnly #tableRegion,.gameOnly #shotRegion,.gameOnly .cameraChoice{width:100%;max-width:620px;align-self:center}
+.gameOnly #tableRegion .boardWrap{border-radius:10px 10px 0 0}
+.gameOnly #tableRegion[data-camera="alto"] #board{aspect-ratio:700/1300}
+.gameOnly #shotRegion{position:relative;bottom:auto;padding:0 0 max(8px,env(safe-area-inset-bottom));background:#21170f;margin:0}
+.cameraChoice{display:flex;align-items:center;gap:6px;padding:8px 0;color:#45544b;font-size:12px}
+.cameraChoice button{min-height:36px;border:1px solid #aeb8af;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer}
+.cameraChoice button[aria-pressed="true"]{background:#234c40;color:#fff;border-color:#234c40}
+.gameOnly .contentHead{margin-bottom:8px}
+
+/* Mantiene visibili insieme campo e comandi sugli schermi verticali. */
+@media (max-width: 700px) {
+  .gameOnly .content:has(#tableRegion[data-camera="alto"]) {
+    --table-fit: min(100%, max(230px, calc((100dvh - 230px) * 700 / 1300)));
+  }
+  .gameOnly .content:has(#tableRegion[data-camera="alto"]) #tableRegion,
+  .gameOnly .content:has(#tableRegion[data-camera="alto"]) #shotRegion,
+  .gameOnly .content:has(#tableRegion[data-camera="alto"]) .cameraChoice {
+    width: var(--table-fit);
+  }
+}
+
+/* Un'unica larghezza per tavolo e comando. Il comando mantiene i suoi stili. */
+.gameOnly .content:has(#tableRegion) {
+  --game-width: min(100%, 500px);
+}
+.gameOnly .content:has(#tableRegion) #tableRegion,
+.gameOnly .content:has(#tableRegion) #shotRegion,
+.gameOnly .content:has(#tableRegion) .cameraChoice {
+  width: var(--game-width);
+  max-width: 500px;
+}
+.gameOnly #shotRegion {padding-bottom: max(10px, env(safe-area-inset-bottom));}
+@media (max-width: 700px) {
+  .gameOnly .content:has(#tableRegion) { --game-width: 100%; }
+}

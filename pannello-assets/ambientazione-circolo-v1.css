@@ -1,0 +1,14 @@
+/* Primo ambiente del circolo. Il fondale resta esterno al piano interattivo. */
+.gameOnly #tableRegion[data-camera="alto"] .boardWrap{
+  padding:3% 7%;
+  background:#35271d url("./ambientazione-circolo-v1.jpg") center center / 100% 100% no-repeat;
+  border-radius:10px 10px 0 0;
+  overflow:hidden;
+}
+.gameOnly #tableRegion[data-camera="alto"] #board{
+  border-radius:5px;
+  box-shadow:0 6px 12px rgba(0,0,0,.58);
+}
+.gameOnly #tableRegion[data-camera="circolo"] .boardWrap{
+  background:#35271d;
+}

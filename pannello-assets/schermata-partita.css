@@ -1,0 +1,244 @@
+/* Vista partita a schermo intero. Il piano interattivo conserva le proporzioni. */
+html:has(body.matchScreen),body.matchScreen{margin:0;width:100%;height:100%;overflow:hidden;background:#251b14}
+.matchScreen .appbar,.matchScreen .tools,.matchScreen .contentHead,
+.matchScreen .content>.legend,.matchScreen .content>.finePrint,
+.matchScreen .content>#turnIndicator,.matchScreen .content>#shotSettingsShortcut{display:none!important}
+.matchScreen main,.matchScreen .workspace{
+  display:block;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:#251b14;
+}
+.matchScreen .content{
+  position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:0;
+  width:100%;height:100vh;height:100dvh;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+.matchScreen .matchHUD{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1fr) auto;align-items:center;
+  gap:clamp(4px,1.5vw,16px);padding:clamp(5px,1.2vh,12px) clamp(8px,2.5vw,22px);
+  color:#f6e5c4;background:linear-gradient(180deg,#30241c,#15120f);
+  border-bottom:2px solid #a87d45;box-shadow:0 2px 8px #0007;z-index:2;
+}
+.hudPlayer{display:flex;align-items:center;gap:clamp(4px,1.3vw,12px);min-width:0;padding:4px 6px;border:1px solid #8e6e434d;border-radius:6px}
+.hudPlayer.isTurn{border-color:#e4b85e;background:#b8872726}
+.hudBall{width:clamp(14px,4vw,27px);aspect-ratio:1;border-radius:50%;flex:none;box-shadow:0 2px 4px #0008}
+.hudRed .hudBall{background:radial-gradient(circle at 30% 25%,#ffb0a1,#c72b1d 48%,#650c08)}
+.hudWhite .hudBall{background:radial-gradient(circle at 30% 25%,white,#ede0c1 48%,#85745a)}
+.hudName{font-weight:650;font-size:clamp(11px,3vw,20px)}
+.hudPlayer strong{margin-left:auto;font:700 clamp(19px,5.5vw,34px)/1 ui-monospace,monospace;color:#ffe1a0}
+.hudTurn{text-align:center;font-size:clamp(10px,2.5vw,16px);line-height:1.15;color:#e3c696}
+.hudMenu,.menuClose{border:1px solid #a78655;background:#38291c;color:#f8e5c3;border-radius:7px;min-width:38px;min-height:38px;cursor:pointer}
+.matchScreen .playScene{
+  min-height:0;min-width:0;display:grid;place-items:center;container-type:size;overflow:hidden;
+  background:#35271d url('./ambientazione-circolo-v1.jpg') center / cover no-repeat;
+}
+.matchScreen .content .playScene #tableRegion{
+  width:min(100cqw,calc(100cqh * 700 / 1300));height:auto;max-width:none;align-self:center;justify-self:center;
+  border-radius:0;box-shadow:0 7px 18px #0009;
+}
+.matchScreen .content .playScene #tableRegion[data-camera="circolo"]{
+  width:min(100cqw,calc(100cqh * 738 / 837));
+}
+.matchScreen #tableRegion .boardWrap{padding:0!important;background:transparent!important;border-radius:0;display:block}
+.matchScreen #tableRegion #board{width:100%;height:auto;border-radius:0;box-shadow:none}
+.matchScreen #tableRegion[data-camera="alto"] #board{aspect-ratio:700/1300}
+.matchScreen #tableRegion[data-camera="circolo"] #board{aspect-ratio:738/837}
+.matchScreen .content #shotRegion{
+  position:relative;bottom:auto;width:min(100%,580px);max-width:none;justify-self:center;
+  padding:0 0 max(4px,env(safe-area-inset-bottom));background:#21170f;z-index:3;
+}
+.matchScreen #shotConsole{width:100%}
+.matchMenu{width:min(92vw,460px);max-height:85dvh;overflow:auto;background:#292017;color:#f4e3c5;
+  border:1px solid #a78655;border-radius:12px;padding:14px;box-shadow:0 10px 40px #0009}
+.matchMenu::backdrop{background:#0009}
+.menuHeading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.menuContents{display:grid;gap:10px}
+.matchMenu .matchScore{color:var(--text);background:#f1e7d5}
+.matchMenu .cameraChoice{color:#f4e3c5}
+.matchScreen .content>#nextHandField:not([hidden]){position:absolute;top:15%;left:5%;right:5%;z-index:6}
+@media(min-width:701px){.matchScreen .playScene{background-size:cover}.matchScreen .matchHUD{width:min(100%,850px);justify-self:center;border-radius:0 0 8px 8px}}
+@media(max-height:500px){.matchScreen .matchHUD{padding:2px 8px}.hudMenu{min-height:30px}}
+/* Pavimento continuo, con arredi in scala ridotta. */
+.matchScreen .content{
+  background:#35271d url('./ambientazione-circolo-v2.png') center / 100% 100% no-repeat;
+}
+.matchScreen .playScene{background:transparent}
+.matchScreen .content #shotRegion{position:relative;background:transparent;padding-top:30px}
+.matchScreen #shotRegion>.hudMenu{
+  position:absolute;right:5px;top:1px;bottom:auto;z-index:5;width:34px;height:28px;
+  min-width:0;min-height:0;border:1px solid #806c4e;border-radius:6px;
+  background:#24211c;color:#e2c58a;font-size:17px;
+}
+/* Cornice del segnapunti elettronico. */
+.matchScreen .matchHUD{
+  grid-template-columns:minmax(0,1fr) clamp(36px,10vw,62px) minmax(0,1fr);
+  gap:clamp(3px,1vw,10px);padding:clamp(5px,1.1vh,11px) clamp(8px,2.4vw,24px);
+  background:linear-gradient(145deg,#45484a,#191b1d 35%,#303336 75%,#151719);
+  border:3px solid #484a49;border-bottom-color:#242627;border-radius:0 0 12px 12px;
+  box-shadow:inset 0 1px 2px #aaa6,0 3px 7px #0009;
+}
+.matchScreen .hudPlayer{
+  --led:#ff4934;--led-dim:#37140f;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:3px;
+  min-width:0;padding:4px 5px;border:1px solid #525452;border-radius:5px;
+  background:linear-gradient(#121415,#080a0b);box-shadow:inset 0 1px 3px #000;
+}
+.matchScreen .hudWhite{--led:#eafcdb;--led-dim:#252e25}
+.matchScreen .hudPlayer.isTurn{border-color:#d6ad59;background:linear-gradient(#211b11,#080a0b)}
+.hudIdentity{display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%;min-width:0}
+.matchScreen .hudName{font:700 clamp(11px,3.3vw,19px)/1.15 var(--font);color:#f5e7cc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hudIdentity .hudBall{width:clamp(12px,3.5vw,22px)}
+.turnLamp{width:7px;height:7px;border-radius:50%;background:#ffc74e;box-shadow:0 0 7px #ffbd36;flex:none}
+.turnLamp[hidden]{display:none}
+.ledWindow{position:relative;display:grid;place-items:center;width:100%;height:clamp(32px,8.5vw,66px);overflow:hidden}
+.ledScore{display:flex;align-items:center;justify-content:center;gap:clamp(2px,.7vw,6px);height:100%;max-width:100%}
+.ledScore svg{height:90%;width:auto;max-width:30%;overflow:visible;fill:var(--led-dim)}
+.ledScore polygon.lit{fill:var(--led);filter:drop-shadow(0 0 2px var(--led))}
+.awardFlash{display:none;position:absolute;inset:0;align-items:center;justify-content:center;
+  font:800 clamp(22px,6.6vw,48px)/1 ui-monospace,monospace;color:var(--led);
+  background:#080a0be8;text-shadow:0 0 7px var(--led);pointer-events:none}
+.awardFlash.flashing{display:flex;animation:scorePulse .4s steps(2,end) 3}
+@keyframes scorePulse{0%,100%{opacity:1}50%{opacity:.22}}
+.remainingDots{display:flex;justify-content:center;gap:clamp(4px,1.5vw,12px);padding:2px 0}
+.remainingDots i{width:clamp(9px,2.8vw,16px);aspect-ratio:1;border-radius:50%;
+  border:1px solid #ffffff36;background:radial-gradient(circle at 30% 25%,#ffb0a1,#c72b1d 48%,#650c08)}
+.hudWhite .remainingDots i{background:radial-gradient(circle at 30% 25%,white,#ede0c1 48%,#85745a)}
+.remainingDots i.spent{background:#242526;border-color:#404244;box-shadow:none}
+.hudCenter{display:grid;place-items:center;gap:3px}
+.hudOrnament{color:#c6a253;font-size:clamp(12px,3vw,20px);line-height:1;text-shadow:0 0 4px #a4813a}
+.matchScreen .hudMenu{width:clamp(32px,9vw,44px);height:clamp(32px,9vw,44px);min-width:0;min-height:0;
+  color:#e4c47d;background:linear-gradient(#414344,#17191a);border:1px solid #777066;border-radius:6px;cursor:pointer}
+.playerNames{display:grid;gap:8px;border:1px solid #8e7654;border-radius:8px}
+.playerNames label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.playerNames input{min-width:0;width:65%;padding:6px;border-radius:5px;border:1px solid #987f5b}
+@media(prefers-reduced-motion:reduce){.awardFlash.flashing{animation:none}}
+/* Centra il tavolo nello spazio residuo senza influenzare le dimensioni della griglia. */
+.matchScreen .playScene{position:relative;display:block}
+.matchScreen .content .playScene #tableRegion{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);align-self:auto;justify-self:auto;
+}
+/* Dimensioni esplicite delle cifre LED anche nei contenitori a griglia. */
+.matchScreen .ledWindow{height:clamp(35px,10vw,76px)}
+.matchScreen .ledScore{height:100%;width:100%;min-height:0}
+.matchScreen .ledScore svg{display:block;height:85%;width:auto;aspect-ratio:31/63;max-width:28%;flex:0 1 auto}
+/* Segnapunti da circolo: cornice unica, finestra LED e intestazione centrata. */
+.matchScreen .matchHUD{
+  display:block;position:relative;padding:5px 9px 7px;gap:0;
+  background:linear-gradient(160deg,#55595b,#25282a 18%,#343739 75%,#17191b);
+  border:3px solid #494c4e;border-radius:0 0 12px 12px;
+  box-shadow:inset 0 1px 2px #aaa7,0 3px 7px #0009;
+}
+.scoreTop{
+  display:flex;align-items:center;justify-content:center;gap:7px;position:relative;
+  margin:0 0 4px;padding:2px 38px 3px;border:1px solid #ae884b;border-radius:5px;
+  background:#101112;color:#ebc77e;min-height:25px;
+}
+.scoreTop strong{font:italic 800 clamp(11px,3.2vw,20px)/1 var(--font);letter-spacing:.13em}
+.scoreRule{height:1px;background:#a98243;flex:1;max-width:65px}
+.matchScreen .hudMenu{position:absolute;right:2px;top:50%;transform:translateY(-50%);
+  width:30px;height:24px;border:0;background:transparent;font-size:17px}
+.scoreWindows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+  background:#090a0a;border:1px solid #55585a;border-radius:5px;padding:3px}
+.matchScreen .hudPlayer{border:1px solid #373a3a;border-radius:3px;background:#0b0c0c;
+  box-shadow:none;padding:2px 5px 3px;gap:1px}
+.matchScreen .hudPlayer.isTurn{border-color:#b8914e;background:#12100c}
+.hudIdentity{position:relative;width:100%;justify-content:center}
+.turnLamp{position:absolute;right:2px;top:50%;transform:translateY(-50%)}
+.matchScreen .hudName{font:700 clamp(12px,3.4vw,20px)/1.15 var(--font);color:#e5d5b9;padding:0 10px}
+.matchScreen .hudRed{--led:#ff4634;--led-dim:#30130f}
+.matchScreen .hudWhite{--led:#d6fa65;--led-dim:#243017}
+.matchScreen .ledWindow{height:clamp(34px,9vw,66px)}
+.matchScreen .ledScore svg{height:92%;width:auto;aspect-ratio:30/42;max-width:28%}
+.ledScore circle.dim{fill:var(--led-dim)}
+.ledScore circle.lit{fill:var(--led);filter:drop-shadow(0 0 2px var(--led))}
+.remainingDots{padding:1px 0}
+.remainingDots i{width:clamp(8px,2.4vw,14px)}
+/* Il pavimento mantiene le proporzioni dell'immagine sui telefoni verticali. */
+.matchScreen .playScene{background-size:100% 100%;background-position:center}
+@media(min-aspect-ratio:3/4){.matchScreen .playScene{background-size:cover}}
+/* Mantiene il rapporto del pavimento e degli arredi. */
+.matchScreen .playScene{background-size:cover;background-position:center}
+.matchScreen .matchHUD{padding:4px 8px 5px}
+.matchScreen .scoreTop{min-height:22px;margin-bottom:3px}
+.matchScreen .hudPlayer{padding:2px 5px}
+.matchScreen .ledWindow{height:clamp(28px,7.8vw,60px)}
+.matchScreen .remainingDots i{width:clamp(7px,2.1vw,13px)}
+/* Menu separato dal comando, sul pavimento immediatamente soprastante. */
+.matchScreen .content{grid-template-rows:auto minmax(0,1fr) auto auto}
+.matchScreen .menuDock{
+  display:flex;justify-content:flex-end;align-items:center;
+  width:min(100%,580px);height:44px;justify-self:center;padding-right:5px;
+}
+.matchScreen .menuDock .hudMenu{
+  position:static;transform:none;width:44px;height:44px;
+  border:0;background:transparent;display:grid;place-items:center;
+}
+.matchScreen .menuDock .hudMenu::before{
+  content:"";position:absolute;pointer-events:none;width:32px;height:28px;
+  border:1px solid #806c4e;border-radius:6px;background:#24211c;z-index:-1;
+}
+.matchScreen .menuDock .hudMenu{position:relative;top:auto;right:auto;isolation:isolate;color:#e2c58a;font-size:17px}
+.matchScreen .content #shotRegion{padding-top:0}
+@media(orientation:landscape) and (max-height:600px){
+  .matchScreen .content{grid-template-rows:auto minmax(0,1fr)}
+  .matchScreen .menuDock{
+    grid-column:2;grid-row:2;align-self:start;justify-self:end;
+    width:auto;height:44px;z-index:4;
+  }
+  .matchScreen .content #shotRegion{align-self:center}
+}
+/* Menu in alto, tavolo esteso nello spazio residuo. */
+.matchScreen .content{
+  grid-template-rows:auto minmax(0,1fr) auto;
+  background:#35271d url('./pavimento-circolo.svg') repeat;
+  background-size:calc(var(--table-width, 350px) * .55) auto;
+}
+.matchScreen .matchTopDock{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  min-width:0;
+}
+.matchScreen .matchTopDock .hudMenu{
+  position:absolute;right:2px;top:50%;transform:translateY(-50%);
+  width:44px;height:44px;min-width:44px;min-height:44px;
+  display:grid;place-items:center;background:transparent;border:0;
+  color:#e2c58a;font-size:19px;isolation:isolate;
+}
+.matchScreen .matchTopDock .hudMenu::before{
+  content:"";position:absolute;width:32px;height:28px;z-index:-1;
+  border:1px solid #806c4e;border-radius:6px;background:#24211c;
+}
+.matchScreen .content #shotRegion{padding-top:0}
+.matchScreen .playScene{background:transparent;overflow:hidden}
+.matchScreen .playScene #tableRegion{z-index:1}
+.sceneFurniture{position:absolute;inset:0;pointer-events:none;overflow:hidden;display:none}
+.roomForFurniture .sceneFurniture{display:block}
+.sceneChair{position:absolute;width:calc(var(--table-width,350px) * .36);height:auto;opacity:.94}
+.chairLeft{left:calc(50% - var(--table-width,350px) * .5 - var(--table-width,350px) * .33);top:22%;transform:rotate(90deg)}
+.chairRight{right:calc(50% - var(--table-width,350px) * .5 - var(--table-width,350px) * .33);top:61%;transform:rotate(-90deg)}
+@media(orientation:landscape) and (max-height:600px){
+  .matchScreen .content{grid-template-rows:auto minmax(0,1fr)}
+  .matchScreen .matchTopDock{grid-column:1 / -1;grid-row:1}
+  .matchScreen .content #shotRegion{grid-row:2;grid-column:2}
+}
+/* Ingranaggio libero, centrato verticalmente a fianco del segnapunti. */
+.matchScreen .matchTopDock .hudMenu{
+  right:max(2px,calc((100% - var(--table-width,350px)) / 2 - 46px));
+  border:0;background:transparent;box-shadow:none;padding:0;
+  line-height:1;text-shadow:0 1px 3px #160e08;
+}
+.matchScreen .matchTopDock .hudMenu::before{content:none}
+.matchScreen .matchTopDock .hudMenu:focus-visible{outline:2px solid #e2c58a;outline-offset:-5px}
+.matchScreen .content{
+  background-image:url('./pavimento-pietra-v1.png');
+  background-size:calc(var(--table-width,350px) * 1.15) auto;
+}
+.sceneChair{filter:drop-shadow(3px 6px 5px #160e08a6);opacity:1}
+/* Circolo classico italiano, senza arredi nella visuale dall'alto. */
+.matchScreen .content{
+  background-color:#39291c;
+  background-image:radial-gradient(ellipse at 18% 15%,#f9c57930 0%,transparent 55%),
+    radial-gradient(ellipse at 85% 70%,#1a100d45 0%,transparent 65%),
+    url('./pavimento-pietra-v1.png');
+  background-size:100% 100%,100% 100%,calc(var(--table-width,350px) * 1.15) auto;
+}
+.matchScreen .content .playScene #tableRegion{
+  box-shadow:0 12px 23px 4px #130b07bb,0 3px 6px #160c08aa;
+}

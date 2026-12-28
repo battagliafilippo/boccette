@@ -1,0 +1,33 @@
+/* Centratura sulla superficie utile dei tasti, comune a tutti gli stati. */
+#shotConsole button.console-key .key-face,
+#shotConsole button#powerBtn.console-key::after{
+  inset:0 4% 19%;display:flex;align-items:center;justify-content:center;
+  line-height:1;text-align:center;
+}
+#shotConsole button.console-key .key-label{margin:0;padding:0;line-height:1;text-align:center}
+#shotConsole #effectToggle .key-face{gap:4%;font-size:min(19cqw,30px)}
+#shotConsole #effectToggle .key-effect-icon{flex:0 0 19%;width:19%}
+#shotConsole .console-keys{align-items:stretch}
+#shotConsole button.console-key{overflow:hidden}
+@media(max-width:480px){
+  #shotConsole button.console-key .key-face{font-size:clamp(10px,18cqw,24px)}
+  #shotConsole #effectToggle .key-face{font-size:clamp(9px,17cqw,22px)}
+}
+@media(orientation:landscape) and (max-height:600px){
+  .matchScreen .content{
+    grid-template-columns:minmax(0,1fr) minmax(240px,36%);
+    grid-template-rows:auto minmax(0,1fr);
+  }
+  .matchScreen .matchHUD{grid-column:1 / -1;grid-row:1;width:min(100%,620px);justify-self:center}
+  .matchScreen .playScene{grid-column:1;grid-row:2;height:100%}
+  .matchScreen .content #shotRegion{grid-column:2;grid-row:2;align-self:center;width:100%;padding:0 3px}
+}
+/* La schermata segue il viewport visibile anche dopo la chiusura della tastiera. */
+html:has(body.matchScreen),body.matchScreen{height:100%;overflow:hidden;overscroll-behavior:none}
+.matchScreen .content{
+  position:fixed;inset:auto 0 auto;top:var(--match-top,0px);
+  height:var(--match-height,100dvh);width:100%;margin:0;
+  grid-template-rows:auto minmax(0,1fr) auto;
+}
+.matchScreen .playScene{min-height:0}
+.matchScreen .matchHUD{min-width:0}

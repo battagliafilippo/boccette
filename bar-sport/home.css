@@ -1,0 +1,66 @@
+@import url('./tipi.css');
+* {box-sizing:border-box}
+html,body {height:100%;margin:0;background:#090604;color:white;overflow:hidden;overscroll-behavior:none}
+[hidden] {display:none!important}
+#circolo {position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#scena,#insegna,#foto,#vetro {position:absolute;left:0;top:0;transform-origin:0 0}
+#scena,#insegna {width:940px;height:1280px}
+#insegna {background:url(circolo.jpg);clip-path:polygon(110px 119px,641px 186px,641px 295px,110px 248px);
+  transform:matrix(1,.007,0,1,-1,2)}
+#vetro {display:grid;grid-template-rows:repeat(4,1fr);background:black;overflow:hidden;
+  border-radius:6% 8% 5% 5% / 10% 12% 8% 7%;touch-action:none;isolation:isolate}
+#vetro button {border:0;appearance:none;margin:0;padding:0;display:grid;place-items:center;
+  min-height:0;min-width:0;background:#0000ed;color:white;cursor:pointer;touch-action:none;
+  -webkit-tap-highlight-color:transparent;outline:0}
+#vetro button[data-lit] {background:#fff000;color:black}
+#vetro button:focus-visible {outline:3px solid currentColor;outline-offset:-5px}
+#vetro button>* {pointer-events:none}
+#vetro:after {content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 17px 3px #0005,inset 0 0 3px 1px #000b;border-radius:inherit}
+#vetro:before {content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:repeating-linear-gradient(#0000 0 2px,#0000000c 2px 3px)}
+#pagina {position:fixed;inset:0;background:#000;color:white;overflow:auto;overscroll-behavior:contain;
+  padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom))}
+#pagina>*:not(iframe){width:100%;max-width:620px;margin-inline:auto}
+#pagina .titolo {display:grid;place-items:center;min-height:54px;margin-block:0;color:#ff0;outline:0}
+#pagina .contenuto,#pagina .nomi {display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+#pagina .contenuto {margin-bottom:8px}
+#pagina .comando,#pagina .nome {border:0;border-radius:0;background:#00f;color:white;
+  display:grid;place-items:center;min-height:52px;padding:4px;position:relative;cursor:pointer;touch-action:manipulation}
+#pagina[data-tastiera] .comando:focus-visible,#pagina .comando[data-premuto],#pagina .nome:focus-within {background:#ff0;color:black}
+#pagina .comando:disabled {background:#00005a;color:#aaa;cursor:default}
+#pagina .nome input {position:absolute;inset:0;width:100%;opacity:0;font-size:16px}
+#pagina .selettori {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#pagina .parametro {display:grid;justify-items:center;gap:6px;min-width:0}
+#pagina .avviso {color:#f33}
+#pagina .avviso:empty {display:none}
+#pagina .conferma {color:#0f0}
+#pagina iframe {position:fixed;inset:0;border:0;width:100%;height:100%;background:#000}
+/* Il menu scorre autonomamente. Durante la partita è il tavolo a gestire il gesto. */
+#pagina:has(iframe.partita) {overflow:hidden;overscroll-behavior:none}
+#vetro {grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,minmax(0,1fr))}
+#vetro .tt {width:100%;height:100%}
+#vetro .tt svg {width:auto;height:78%;max-width:90%}
+#pagina {background:#000;scrollbar-width:thin}
+#pagina .titolo {padding-block:8px;grid-template-columns:minmax(0,1fr)}
+#pagina .comando,#pagina .nome {padding-inline:10px;grid-template-columns:minmax(0,1fr);min-width:0}
+#pagina .nome>div {min-width:0;max-width:100%}
+#pagina .comando {width:100%;-webkit-tap-highlight-color:transparent}
+#pagina .comando:disabled {opacity:1}
+#pagina .comando:disabled:active {background:#00005a;color:#aaa}
+#pagina[data-tastiera] .comando:focus-visible {outline:2px solid white;outline-offset:2px}
+#pagina .avviso {color:#f44}
+#pagina .parametro {grid-template-columns:minmax(0,1fr);align-content:end}
+#pagina .titolo,#pagina .contenuto>div {min-width:0}
+#pagina .riga .tt {justify-content:flex-start}
+#pagina .titolo .tt,#pagina .comando .tt {width:100%}
+#pagina .nome:focus-within .tt {border-bottom:2px solid currentColor}
+#pagina a.comando {text-decoration:none}
+#pagina .titoloRegola {color:#ff0;margin-top:8px}
+/* Safari può comunicare gli inset soltanto alla pagina che ospita la partita. */
+#pagina iframe {
+  --v06-safe-top:env(safe-area-inset-top,0px);
+  --v06-safe-right:env(safe-area-inset-right,0px);
+  --v06-safe-bottom:env(safe-area-inset-bottom,0px);
+  --v06-safe-left:env(safe-area-inset-left,0px);
+}

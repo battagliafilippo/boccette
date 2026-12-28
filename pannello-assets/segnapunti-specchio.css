@@ -1,0 +1,212 @@
+/* Due finestre LED speculari nella stessa cornice. */
+.matchScreen .matchHUD{
+  position:relative;display:block;padding:4px 8px;border:2px solid #44484a;
+  border-radius:0 0 9px 9px;background:linear-gradient(155deg,#55595c,#242729 20%,#363a3c 75%,#1a1c1e);
+  box-shadow:inset 0 1px 2px #c2c3bd66,inset 0 -2px 3px #0009,0 3px 6px #0008;
+}
+.matchScreen .scoreWindows{
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(36px,10vw,54px) minmax(0,1fr);
+  align-items:stretch;gap:0;padding:2px;background:#0b0c0d;border:1px solid #686a68;border-radius:4px;
+}
+.matchScreen .hudPlayer{
+  grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(30px,30%);
+  grid-template-rows:auto auto;align-items:center;justify-items:stretch;gap:0 4px;
+  padding:2px 4px;background:linear-gradient(#151717,#090a0a);border:1px solid #353939;
+  border-radius:3px;box-shadow:inset 0 1px 3px #000b;min-width:0;
+}
+.matchScreen .hudRed{grid-column:1;--led:#ff4936;--led-dim:#351510}
+.matchScreen .hudWhite{grid-column:3;grid-template-columns:minmax(30px,30%) minmax(0,1fr);--led:#d6fa65;--led-dim:#263018}
+.matchScreen .hudPlayer.isTurn{background:linear-gradient(#1b1913,#0b0b0a);border-color:#a88b53}
+.matchScreen .hudIdentity{position:relative;grid-row:1;display:flex;align-items:center;justify-content:center;min-width:0;width:100%}
+.matchScreen .hudRed .hudIdentity,.matchScreen .hudRed .remainingDots{grid-column:1}
+.matchScreen .hudWhite .hudIdentity,.matchScreen .hudWhite .remainingDots{grid-column:2}
+.matchScreen .hudName{padding:0 6px;font:700 clamp(11px,3.2vw,18px)/1.15 var(--font);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e9dfcc}
+.matchScreen .turnLamp{position:absolute;right:0;top:50%;width:5px;height:5px;transform:translateY(-50%);background:#ffd264;box-shadow:0 0 5px #ffbc37}
+.matchScreen .remainingDots{grid-row:2;display:flex;justify-content:center;gap:clamp(3px,.8vw,7px);padding:2px 0}
+.matchScreen .remainingDots i{width:clamp(6px,1.8vw,11px);aspect-ratio:1;border-radius:50%}
+.matchScreen .ledWindow{grid-row:1 / 3;position:relative;display:grid;place-items:center;
+  width:100%;height:clamp(29px,8.7vw,54px);overflow:hidden;background:radial-gradient(ellipse,#151813,#080a09 75%);border-radius:3px}
+.matchScreen .hudRed .ledWindow{grid-column:2}
+.matchScreen .hudWhite .ledWindow{grid-column:1}
+.matchScreen .ledScore{display:flex;align-items:center;justify-content:center;gap:1px;width:100%;height:100%;min-height:0}
+.matchScreen .ledScore svg{display:block;height:86%;width:auto;aspect-ratio:30/42;max-width:31%;flex:0 1 auto}
+.matchScreen .ledScore circle.lit{fill:var(--led);filter:drop-shadow(0 0 1.4px var(--led))}
+.matchScreen .ledScore circle.dim{fill:var(--led-dim)}
+.matchScreen .awardFlash{display:none;position:absolute;inset:0;background:#080a09;pointer-events:none}
+.matchScreen .awardFlash.flashing{display:flex;animation:scorePulse .4s steps(2,end) 3}
+.matchScreen .hudMenu{grid-column:2;grid-row:1;justify-self:center;align-self:center;position:static;transform:none;
+  width:32px;height:32px;min-width:0;min-height:0;padding:0;border:1px solid #686459;
+  border-radius:5px;background:linear-gradient(#393b3b,#181a1b);color:#e2c58a;font-size:16px}
+@media(prefers-reduced-motion:reduce){.matchScreen .awardFlash.flashing{animation:none}}
+/* Stesso spazio utile per i due nomi e per la spia di turno. */
+.matchScreen .matchHUD .hudPlayer{padding-inline:3px;grid-template-columns:minmax(0,1fr)}
+.matchScreen .matchHUD .hudPlayer .hudIdentity{padding-inline:9px;box-sizing:border-box}
+.matchScreen .matchHUD .hudPlayer .hudName{padding:0;min-width:0;max-width:100%;text-overflow:clip}
+.matchScreen .matchHUD .hudWhite{padding-right:3px}
+.matchScreen .matchHUD .hudPlayer .turnLamp{right:1px}
+/* La larghezza segue il bordo esterno del tavolo in entrambe le visuali. */
+.matchScreen .content>.matchHUD{box-sizing:border-box;justify-self:center;max-width:100%;min-width:0}
+/* Tre posizioni LED fisse, con finestre proporzionate alle cifre. */
+.matchScreen .matchHUD .hudPlayer{justify-items:center;min-width:0}
+.matchScreen .matchHUD .hudPlayer .ledWindow{
+  width:min(100%,clamp(72px,23vw,150px));justify-self:center;
+  border-radius:4px;padding:1px 5px;
+}
+.matchScreen .matchHUD .ledScore{gap:2%;justify-content:center}
+.matchScreen .matchHUD .ledScore svg{height:92%;width:auto;max-width:31%;flex:0 1 auto}
+/* Logo intero e display che si spegne completamente tra i lampeggi. */
+.matchScreen .matchHUD .scoreEmblem{
+  border-radius:0;object-fit:contain;aspect-ratio:900 / 940;
+  width:clamp(34px,10vw,56px);height:auto;max-height:none;
+}
+.matchScreen .matchHUD .ledWindow{
+  position:relative;background:#050606;border:1px solid #34383a;
+  box-shadow:inset 0 2px 4px #000,inset 0 -1px 1px #5559;
+}
+.matchScreen .awardFlash{background:#050606;opacity:1}
+.matchScreen .awardFlash.flashing{animation:none}
+.matchScreen .awardFlash.flashing svg{animation:scoreBlackPulse .45s step-end 4}
+@keyframes scoreBlackPulse{0%,100%{visibility:visible}50%{visibility:hidden}}
+.matchScreen .ledScore circle.lit{filter:drop-shadow(0 0 1.8px var(--led))}
+.matchScreen .matchHUD{
+  background:linear-gradient(165deg,#596065,#24282b 18%,#34383b 75%,#171a1c);
+  border-color:#4b5053;box-shadow:inset 0 1px 2px #a4a8a9,0 3px 6px #0009;
+}
+.matchScreen .matchHUD .scoreWindows{
+  background:#101212;border-color:#5b5e5e;box-shadow:inset 0 1px 3px #000;
+}
+@media(prefers-reduced-motion:reduce){.matchScreen .awardFlash.flashing{animation:none}}
+/* Il menu occupa lo spazio centrale senza aggiungere una riga. */
+.matchScreen .matchHUD .scoreWindows{
+  grid-template-columns:minmax(0,1fr) clamp(36px,10vw,54px) minmax(0,1fr);
+}
+.matchScreen .matchHUD .hudMenu{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+}
+.matchScreen .matchHUD .scoreWindows{
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(36px,10vw,54px) minmax(0,1fr);
+}
+.matchScreen .matchHUD .hudMenu{left:50%;right:auto}
+/* Consolle centrale e accesso al menu sulla cornice. */
+.matchScreen .matchHUD .scoreWindows{
+  grid-template-columns:minmax(0,1fr) clamp(58px,19vw,108px) minmax(0,1fr);
+  align-items:stretch;
+}
+.matchScreen .scoreConsole{
+  grid-column:2;grid-row:1;display:grid;grid-template-columns:26% minmax(0,1fr);
+  align-items:center;gap:3px;padding:3px;background:#141615;border:1px solid #52524a;
+  border-radius:3px;min-width:0;
+}
+.matchScreen .scoreEmblem{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%}
+.matchScreen .scoreKeypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.matchScreen .scoreKeypad span{
+  display:grid;place-items:center;min-width:0;aspect-ratio:1.15;border-radius:2px;
+  background:#779661;color:#112415;font:700 clamp(6px,1.9vw,12px)/1 ui-monospace,monospace;
+  box-shadow:inset 0 1px 1px #c5d5a5;
+}
+.matchScreen .matchHUD .hudMenu{
+  position:absolute;left:auto;top:3px;right:3px;transform:none;width:24px;height:24px;
+  min-width:0;min-height:0;font-size:13px;border-radius:4px;z-index:2;
+}
+.matchScreen .matchHUD .hudWhite{padding-right:25px}
+.matchScreen .matchHUD .hudPlayer{
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+  gap:1px;padding:3px 4px;
+}
+.matchScreen .matchHUD .hudPlayer .hudIdentity,
+.matchScreen .matchHUD .hudPlayer .ledWindow,
+.matchScreen .matchHUD .hudPlayer .remainingDots{grid-column:1}
+.matchScreen .matchHUD .hudPlayer .hudIdentity{grid-row:1}
+.matchScreen .matchHUD .hudPlayer .ledWindow{grid-row:2;height:clamp(28px,8.5vw,52px)}
+.matchScreen .matchHUD .hudPlayer .remainingDots{grid-row:3}
+.matchScreen .matchHUD .hudWhite .hudName{max-width:calc(100% - 20px)}
+.matchScreen .scoreConsole{grid-template-columns:1fr;grid-template-rows:auto 1fr;justify-items:center;gap:2px}
+.matchScreen .scoreEmblem{width:clamp(18px,5.5vw,30px)}
+.matchScreen .scoreKeypad{width:100%;gap:1px}
+.matchScreen .scoreKeypad span{aspect-ratio:1.9}
+/* Cornice del tabellone, due display e tastiere centrali. */
+.matchScreen .matchHUD{
+  padding:4px 7px;border:3px solid #44494d;border-radius:10px;
+  background:linear-gradient(150deg,#62686b,#202326 20%,#373b3e 75%,#17191b);
+  box-shadow:inset 0 1px 2px #a4a8a9,0 3px 5px #0009;
+}
+.matchScreen .matchHUD .scoreWindows{
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(65px,23vw,126px) minmax(0,1fr);
+  padding:2px;gap:2px;border:1px solid #565b5d;background:#090a0a;border-radius:3px;
+}
+.matchScreen .matchHUD .hudPlayer{
+  display:grid;grid-template-columns:1fr;grid-template-rows:20px clamp(35px,10vw,62px) 10px;
+  padding:1px 3px;gap:1px;background:#0b0c0c;border:0;box-shadow:none;
+}
+.matchScreen .matchHUD .hudPlayer .hudIdentity{grid-column:1;grid-row:1;justify-content:center}
+.matchScreen .matchHUD .hudName{max-width:100%;font:italic 700 clamp(10px,3vw,17px)/1 system-ui,sans-serif;color:#e3c484}
+.matchScreen .matchHUD .hudPlayer .ledWindow{grid-column:1;grid-row:2;height:100%;background:#080909}
+.matchScreen .matchHUD .hudPlayer .remainingDots{grid-column:1;grid-row:3;padding:0}
+.matchScreen .matchHUD .hudPlayer.isTurn .hudName{color:#ffe5a0}
+.matchScreen .matchHUD .hudRed{--led:#baff38;--led-dim:#253313}
+.matchScreen .matchHUD .hudWhite{--led:#ff4634;--led-dim:#351510}
+.matchScreen .matchHUD .scoreConsole{
+  grid-column:2;grid-row:1;align-self:stretch;display:grid;grid-template-columns:1fr 1fr;
+  padding:3px 2px;gap:4px;background:#101111;border:0;
+}
+.matchScreen .matchHUD .scoreKeypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:center;gap:2px}
+.matchScreen .matchHUD .scoreKeypad span{aspect-ratio:1;border-radius:2px;font:700 clamp(6px,1.8vw,11px)/1 ui-monospace,monospace}
+.matchScreen .matchHUD .scoreKeypad.red span{background:#e45238;color:#351108;box-shadow:inset 0 1px 1px #ff9a76}
+.matchScreen .matchHUD .scoreConsole{grid-template-rows:16px 1fr;gap:2px 4px}
+.matchScreen .matchHUD .scoreEmblem{position:static;transform:none;width:16px;height:16px;grid-column:1 / -1;grid-row:1;justify-self:center;display:block}
+.matchScreen .matchHUD .scoreKeypad{grid-row:2}
+.matchScreen .matchHUD .hudWhite{padding-right:3px}
+.matchScreen .matchHUD .scoreWindows{grid-template-rows:20px auto;row-gap:0}
+.matchScreen .matchHUD .scoreEmblem{grid-column:2;grid-row:1;width:20px;height:20px;align-self:center}
+.matchScreen .matchHUD .scoreConsole{grid-row:2;grid-template-rows:1fr;padding:3px 2px}
+.matchScreen .matchHUD .hudPlayer{grid-row:1 / 3;grid-template-rows:20px clamp(35px,10vw,62px) 10px}
+.matchScreen .matchHUD .hudPlayer.isTurn{background:#0b0c0c}
+.matchScreen .matchHUD .hudPlayer .turnLamp{right:1px}
+.matchScreen .matchHUD .scoreKeypad span{aspect-ratio:1.2}
+.matchScreen .playScene>.hudMenu{
+  position:absolute;right:5px;bottom:5px;z-index:5;width:34px;height:34px;min-width:0;min-height:0;
+  border:1px solid #806c4e;border-radius:6px;background:#24211c;color:#e2c58a;font-size:17px;
+}
+.matchScreen .playScene{position:relative}
+/* Versione compatta senza tastierino. */
+.matchScreen .matchHUD .scoreWindows{
+  grid-template-columns:minmax(0,1fr) clamp(36px,11vw,64px) minmax(0,1fr);
+  grid-template-rows:auto;align-items:center;gap:3px;padding:2px 4px;
+}
+.matchScreen .matchHUD .scoreEmblem{
+  grid-column:2;grid-row:1;width:clamp(28px,8.5vw,46px);height:auto;justify-self:center;
+}
+.matchScreen .matchHUD .hudPlayer{
+  grid-row:1;grid-template-rows:16px clamp(24px,7vw,44px) 8px;gap:0;padding:1px 3px;
+}
+.matchScreen .matchHUD .hudName{font-size:clamp(10px,3vw,16px)}
+.matchScreen .matchHUD .remainingDots i{width:clamp(5px,1.5vw,9px)}
+.matchScreen .awardFlash.flashing{animation:scorePulse .8s steps(2,end) 4}
+@media(prefers-reduced-motion:reduce){.matchScreen .awardFlash.flashing{animation:none}}
+/* Colonne speculari: la spia usa lo stesso spazio su entrambi i lati. */
+.matchScreen .matchHUD .scoreWindows .hudPlayer{
+  box-sizing:border-box;min-width:0;grid-template-columns:minmax(0,1fr);padding-inline:3px;
+}
+.matchScreen .matchHUD .scoreWindows .hudPlayer .hudIdentity{
+  width:100%;min-width:0;box-sizing:border-box;padding-inline:12px;justify-content:center;
+}
+.matchScreen .matchHUD .scoreWindows .hudPlayer .hudName{
+  display:block;min-width:0;max-width:100%;padding:0;text-align:center;overflow:hidden;text-overflow:clip;
+}
+.matchScreen .matchHUD .scoreWindows .hudPlayer .turnLamp{right:1px}
+.matchScreen .matchHUD .scoreWindows .hudRed{--led:#ff4634;--led-dim:#351510}
+.matchScreen .matchHUD .scoreWindows .hudWhite{--led:#fff0d2;--led-dim:#332b20;padding-right:3px}
+.matchScreen .matchHUD .awardFlash.flashing{animation:none;visibility:visible}
+.matchScreen .matchHUD .awardFlash.flashing svg{animation:softLedPulse .65s ease-in-out 4}
+@keyframes softLedPulse{0%,100%{opacity:1}50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  .matchScreen .matchHUD .awardFlash.flashing svg{animation:none}
+}
+.matchScreen .matchHUD .scoreWindows .hudPlayer[data-ball-color=red]{--led:#ff4634;--led-dim:#351510}
+.matchScreen .matchHUD .scoreWindows .hudPlayer[data-ball-color=white]{--led:#fff0d2;--led-dim:#332b20}
+.matchScreen .matchHUD .hudPlayer[data-ball-color=red] .remainingDots i{
+  background:radial-gradient(circle at 30% 25%,#ffb0a1,#c72b1d 48%,#650c08);
+}
+.matchScreen .matchHUD .hudPlayer[data-ball-color=white] .remainingDots i{
+  background:radial-gradient(circle at 30% 25%,white,#ede0c1 48%,#85745a);
+}

@@ -1,0 +1,4 @@
+/* Fondale disponibile anche prima che il canvas sia pronto. */
+.gameOnly #tableRegion[data-camera="alto"] .boardWrap {
+  background: #185b30 url("./tavolo-fotografico-alto.jpg") center / 100% 100% no-repeat;
+}

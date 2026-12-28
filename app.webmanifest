@@ -1,0 +1,16 @@
+{
+  "name": "Boccette all’italiana",
+  "short_name": "Boccette",
+  "lang": "it",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#002c16",
+  "theme_color": "#090604",
+  "icons": [
+    {"src":"./icone/boccette-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./icone/boccette-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./icone/boccette-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

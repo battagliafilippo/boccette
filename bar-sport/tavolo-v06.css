@@ -1,0 +1,22 @@
+/* Due sole aree. Il piano mantiene sempre il rapporto della vista scelta. */
+.matchScreen .content {
+  box-sizing:border-box;
+  padding:max(env(safe-area-inset-top,0px),var(--v06-safe-top,0px))
+          max(env(safe-area-inset-right,0px),var(--v06-safe-right,0px))
+          max(env(safe-area-inset-bottom,0px),var(--v06-safe-bottom,0px))
+          max(env(safe-area-inset-left,0px),var(--v06-safe-left,0px));
+  grid-template: auto minmax(0,1fr) / minmax(0,1fr);
+}
+.matchScreen .content .matchTopDock {grid-area:1/1}
+.matchScreen .content .playScene {grid-area:2/1}
+.matchScreen .content:has(#tableRegion) .playScene #tableRegion[data-camera] {max-width:none}
+.matchScreen .content[data-affiancato] {
+  grid-template: minmax(0,1fr) / var(--table-width) var(--dock-width);
+  justify-content:center;
+  column-gap:8px;
+}
+.matchScreen .content[data-affiancato] .playScene {grid-area:1/1}
+.matchScreen .content[data-affiancato] .matchTopDock {
+  grid-area:1/2;
+  align-self:center;
+}

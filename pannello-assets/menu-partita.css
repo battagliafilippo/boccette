@@ -1,0 +1,36 @@
+.matchMenu{
+  box-sizing:border-box;width:min(92vw,460px);max-width:92vw;max-height:calc(100dvh - 32px);
+  overflow:auto;padding:16px;border:2px solid #80674d;border-radius:13px;
+  background:linear-gradient(120deg,#f1dfc5,#cbb397);color:#102b3c;
+  box-shadow:inset 0 2px 3px #fff9,0 6px 0 #594632,0 14px 35px #0009;
+  font:500 16px/1.35 system-ui,sans-serif;
+}
+.matchMenu::backdrop{background:#100d0ab3}
+.matchMenu .menuHeading{border-bottom:2px solid #8a7256;padding-bottom:10px;gap:8px}
+.matchMenu .menuHeading strong{font:italic 800 21px/1.2 Pannello,system-ui,sans-serif}
+.matchMenu .menuContents{display:grid;gap:12px}
+.matchMenu fieldset,.matchMenu .gameSettings,.matchMenu .cameraChoice{
+  min-width:0;margin:0;padding:10px;border:1px solid #9a8060;border-radius:8px;color:#102b3c;background:#e8d5ba;
+}
+.matchMenu legend,.matchMenu summary{font-weight:750;color:#102b3c}
+.matchMenu label,.matchMenu .hint,.matchMenu a,.matchMenu .cameraChoice span{color:#193446}
+.matchMenu .gameSettings label,.matchMenu .setupTarget{margin:8px 0}
+.matchMenu input:not([type=checkbox]),.matchMenu select{
+  box-sizing:border-box;min-width:0;max-width:100%;min-height:42px;padding:7px;
+  border:1px solid #92795b;border-radius:5px;background:#fff6e8;color:#102b3c;font:inherit;
+}
+.matchMenu .gameSettings select{display:block;width:100%}
+.matchSetup label{display:block}
+.matchSetup .setupTarget{display:block;width:100%}
+.matchSetup .cpuLevel{display:block;width:100%;margin-top:5px;min-height:44px}
+.matchSetup .setupPairs{vertical-align:middle}
+.matchSetup .playerNames input:focus::placeholder{color:transparent}
+.matchMenu .cameraChoice{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.matchMenu button{min-height:42px;padding:7px 12px;border:1px solid #826749;border-radius:6px;
+  background:linear-gradient(#f7e7cf,#d5b999);color:#102b3c;font:700 15px/1.2 system-ui,sans-serif;
+  box-shadow:inset 0 1px 2px #fff9,0 3px 0 #80664b;cursor:pointer}
+.matchMenu button:active{transform:translateY(2px);box-shadow:inset 0 1px 3px #80664b}
+.matchMenu button[aria-pressed=true]{background:#205876;color:#fff4df}
+.matchMenu .setupStart,.matchMenu .menuRestart{background:linear-gradient(#ffd359,#efad1d)}
+.matchMenu #startGame,.matchMenu .gameSettings>a,.matchMenu .gameSettings>.hint:not(#motionStatus){display:none}
+.matchMenu [hidden]{display:none!important}

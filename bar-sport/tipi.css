@@ -1,0 +1,5 @@
+.tt-lettura {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+.tt {display:flex;align-items:center;justify-content:center;max-width:100%;min-width:0;pointer-events:none}
+.tt svg {display:block;max-width:100%;height:auto;flex:none}
+.tt.regular {align-items:flex-start;flex-wrap:wrap;column-gap:12px;row-gap:2px;min-height:30px}
+.tt.regular svg:last-child {margin-right:0!important}

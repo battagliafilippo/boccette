@@ -1,0 +1,5 @@
+/* Il piano prospettico e il fondale condividono lo stesso rettangolo canvas. */
+.gameOnly #tableRegion{width:100%;max-width:620px;align-self:center;isolation:isolate}
+.gameOnly #tableRegion #sceneryLayer,.gameOnly #tableRegion #tableOverlay{display:none}
+.gameOnly #tableRegion .boardWrap{display:block;padding:0;background:#21170f;border-radius:10px;overflow:hidden}
+.gameOnly #tableRegion #board{display:block;width:100%;height:auto;aspect-ratio:738/837;border-radius:0;touch-action:none}

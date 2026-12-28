@@ -1,0 +1,83 @@
+@import url('./tipi.css');
+@import url('./rotella.css');
+
+.matchScreen dialog.tvPartita {
+  background:#000;color:#fff;border:0;border-radius:0;box-shadow:none;
+  padding:12px;width:min(94vw,480px);max-width:94vw;
+  max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow:auto;overscroll-behavior:contain;box-sizing:border-box;
+}
+dialog.tvPartita::backdrop {background:#000b}
+.tvPartita [hidden] {display:none!important}
+.tvPartita .tvPagina,.tvPartita .menuHeading,.tvPartita .decisionContent .modeGroup {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
+}
+.tvPartita h2,.tvPartita .decisionHeader,.tvPartita .menuHeading strong {
+  display:grid;grid-template-columns:minmax(0,1fr);margin:0;min-height:44px;
+  padding:4px 0;color:#ff0;border:none;outline:0;
+}
+.tvPartita .decisionSignal {display:none}
+.tvPartita .decisionHeader strong:focus {outline:0}
+.matchScreen:has(.decisionDialog[open]) .ruleNotice {visibility:hidden}
+.matchScreen:has(.matchMenu[open]) .decisionDialog[open] {visibility:hidden}
+.tvPartita #openingColorPanel strong,.tvPartita #resolutionErrorPanel strong {display:none}
+.tvPartita .decisionFrame,.matchScreen .tvPartita .menuHeading {padding:0;border:0;margin:0}
+.tvPartita .decisionContent>.decisionCurrent {color:white!important}
+.tvPartita .decisionContent strong {color:#ff0}
+.matchScreen .tvPartita p,.tvPartita .decisionContent .label {
+  margin:4px 0;color:#fff;padding:0;
+}
+.tvPartita .tvPagina p.tvErrore {color:#f44}
+.tvPartita .ruleDetails .tt {justify-content:flex-start}
+.tvPartita .tt,.tvPartita .tt * {pointer-events:none}
+.tvPartita tele-rotella {justify-self:center}
+.tvPartita .tr-field {width:1px!important;height:1px!important;min-height:0!important}
+.matchScreen .tvPartita :is(button,a.rulePdf,a.tvLink) {
+  text-decoration:none;
+  display:grid;grid-template-columns:minmax(0,1fr);place-items:center;
+  box-sizing:border-box;width:100%;min-width:0;min-height:52px;padding:4px 10px;
+  background:#00f;color:white;cursor:pointer;touch-action:manipulation;
+  border:0;border-radius:0;box-shadow:none;transform:none;margin:0;
+  -webkit-tap-highlight-color:transparent;
+}
+.matchScreen .tvPartita .decisionContent button {margin:4px 0}
+.matchScreen .tvPartita :is(button,a.rulePdf,a.tvLink):is(:focus-visible,:active,[aria-pressed=true]){
+  background:#ff0;color:black;
+}
+.matchScreen .tvPartita button:disabled {background:#00005a;color:#aaa;opacity:1;cursor:default}
+.matchScreen .tvPartita .tt.double {width:100%}
+.matchScreen .tvPartita .ruleDetails p {margin-block:14px}
+.matchScreen .tvPartita.ruleNotice:not([hidden]) {
+  display:grid;grid-template-columns:minmax(0,1fr) 48px;background:black;
+  border:0;border-radius:0;box-shadow:none;width:min(96vw,480px);gap:8px;padding:4px;
+}
+.matchScreen .tvPartita.ruleNotice button {min-height:48px}
+.matchScreen .tvPartita.ruleNotice .ruleDismiss {background:#f00;color:#000}
+.matchScreen .tvPartita.ruleNotice .ruleOpen {padding-inline:6px}
+@media (max-height:460px){
+  .tvPartita .tvPagina {gap:6px}
+  .matchScreen .tvPartita button {min-height:48px}
+}
+/* La larghezza del panno può scendere sotto 170px in orizzontale.
+   Lascia al display spazio per i due nomi e mantieni le due icone speculari. */
+.matchScreen .matchTopDock:has(.hudBack){
+  --larghezza-segnapunti:max(294px,var(--table-width,350px));
+  --distanza-icone:max(2px,calc((100% - var(--larghezza-segnapunti)) / 2 - 46px));
+}
+.matchScreen .matchTopDock:has(.hudBack) .matchHUD{min-width:min(294px,calc(100% - 96px))}
+.matchScreen .matchTopDock:has(.hudBack) .hudMenu{right:var(--distanza-icone)}
+.matchScreen .matchTopDock:has(.hudBack) button{-webkit-tap-highlight-color:transparent}
+@media (orientation:landscape) and (max-height:600px){
+  .matchScreen:has(.hudBack) #shotConsole .console-meter{grid-template-columns:max-content minmax(0,1fr)}
+  .matchScreen:has(.hudBack) #shotConsole .console-meter-title{font-size:12px!important}
+  .matchScreen:has(.hudBack) #shotConsole .console-scale .scale-label{font-size:11px!important}
+}
+.matchScreen .matchTopDock .hudBack{
+  position:absolute;left:var(--distanza-icone,2px);
+  top:50%;transform:translateY(-50%);width:44px;height:44px;min-width:44px;min-height:44px;
+  display:grid;place-items:center;background:transparent;border:0;box-shadow:none;padding:0;
+  color:#e2c58a;cursor:pointer;touch-action:manipulation;
+}
+.matchScreen .matchTopDock .hudBack svg{filter:drop-shadow(0 1px 3px #160e08)}
+.matchScreen .matchTopDock .hudBack:focus-visible{outline:2px solid #e2c58a;outline-offset:-5px}
+.matchScreen .tvPartita .decisionFrame>button{margin-top:8px}

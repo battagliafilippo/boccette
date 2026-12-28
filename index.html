@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090604">
+  <title>Boccette all’italiana</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Boccette">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./app.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icone/boccette-180.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icone/boccette-32.png">
+  <link rel="preload" as="image" href="bar-sport/circolo.jpg">
+  <link rel="stylesheet" href="bar-sport/home.css">
+  <link rel="stylesheet" href="bar-sport/rotella.css">
+  <script defer src="bar-sport/rotella.js"></script>
+  <script defer src="pannello-assets/articoli.js"></script>
+</head>
+<body>
+  <main id="circolo" aria-label="Boccette all’italiana">
+    <div id="scena">
+      <img alt="" id="foto" src="bar-sport/circolo.jpg" width="940" height="1280" draggable="false">
+      <div id="insegna" aria-hidden="true"></div>
+      <nav id="vetro" aria-label="Menu principale" hidden></nav>
+    </div>
+  </main>
+  <section id="pagina" hidden></section>
+  <script type="module" src="bar-sport/home.mjs"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+      .catch(()=>console.warn('Gioco offline non disponibile')));
+  }
+  </script>
+</body>
+</html>
